@@ -1,0 +1,65 @@
+---
+title: "PID Control"
+description: "Learn proportional-integral-derivative control to make your autonomous movements smooth and accurate."
+difficulty: "intermediate"
+order: 1
+section: "intermediate"
+readingTime: "20 min read"
+prerequisites:
+  - "Sensor Introduction"
+objectives:
+  - "Understand what PID stands for and why it matters"
+  - "Implement a basic proportional controller"
+  - "Add integral and derivative terms"
+  - "Tune PID constants for your robot"
+---
+
+## Coming Soon
+
+This tutorial is under development. Check back soon for a complete guide to PID control for VEX IQ autonomous programming.
+
+In the meantime, here's a quick preview of what you'll learn:
+
+### What is PID?
+
+PID stands for **Proportional-Integral-Derivative**. It's a control algorithm that helps your robot move to a target position smoothly and accurately, instead of overshooting or oscillating.
+
+### Why PID matters
+
+Without PID, your robot might:
+- Overshoot its target and have to correct
+- Oscillate back and forth around the target
+- Never quite reach the exact position you want
+
+With PID, your robot will:
+- Slow down as it approaches the target
+- Correct for small errors automatically
+- Reach the target position quickly and accurately
+
+### Preview: A simple P controller
+
+```python
+def drive_to_distance(target_inches):
+    kP = 0.5  # Proportional constant — tune this!
+
+    while True:
+        # Calculate error (how far from target)
+        current = get_distance_traveled()
+        error = target_inches - current
+
+        # If we're close enough, stop
+        if abs(error) < 0.5:
+            drivetrain.stop()
+            break
+
+        # Calculate motor speed based on error
+        speed = kP * error
+
+        # Clamp speed between -100 and 100
+        speed = max(-100, min(100, speed))
+
+        drivetrain.drive_at(speed)
+        wait(20, MSEC)
+```
+
+*Full tutorial coming soon!*

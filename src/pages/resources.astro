@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const categories = [
+  {
+    title: 'Official VEX Resources',
+    items: [
+      { name: 'VEX IQ Knowledge Base', url: 'https://kb.vex.com/hc/en-us', description: 'Official documentation for VEX IQ hardware and software.' },
+      { name: 'VEXcode IQ Downloads', url: 'https://www.vexrobotics.com/vexcode/install/iq', description: 'Download VEXcode IQ for Blocks and Python programming.' },
+      { name: 'VEX Library (API Reference)', url: 'https://api.vex.com/', description: 'Complete API reference for VEXcode IQ Python.' },
+      { name: 'VEX Robotics Competition Hub', url: 'https://www.robotevents.com/', description: 'Find competitions, register, and view results on RobotEvents.' },
+    ],
+  },
+  {
+    title: 'Learning & Community',
+    items: [
+      { name: 'VEX Forum', url: 'https://www.vexforum.com/', description: 'Community forum for VEX teams — great for troubleshooting and sharing ideas.' },
+      { name: 'RECF (Robotics Education & Competition Foundation)', url: 'https://www.roboticseducation.org/', description: 'The organization behind VEX competitions — rules, resources, and events.' },
+      { name: 'VEX IQ Challenge Game Manuals', url: 'https://www.vexrobotics.com/competition', description: 'Official game manuals and rules for the current season.' },
+    ],
+  },
+  {
+    title: 'Programming Tools',
+    items: [
+      { name: 'Python.org', url: 'https://www.python.org/', description: 'Official Python documentation — great for learning the language fundamentals.' },
+      { name: 'VEXcode IQ Python Examples', url: 'https://kb.vex.com/hc/en-us/categories/36000166073-VEXcode', description: 'Official example programs from VEX for VEXcode IQ.' },
+    ],
+  },
+  {
+    title: 'Strategy & Competition Prep',
+    items: [
+      { name: 'VEX Via (Scouting)', url: 'https://vexvia.dwabtech.com/', description: 'Scouting tool for analyzing team performance data from competitions.' },
+      { name: 'VEX IQ Game Animations', url: 'https://www.youtube.com/@VEXRobotics', description: 'Official VEX Robotics YouTube channel with game reveal videos and animations.' },
+    ],
+  },
+];
+---
+
+<BaseLayout title="Resources" description="Curated links, tools, and references for VEX IQ autonomous programming.">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <div class="mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">Resources</h1>
+      <p class="text-lg text-gray-500 max-w-2xl">Curated links to the best tools, documentation, and community resources for VEX IQ programming.</p>
+    </div>
+
+    <div class="space-y-10">
+      {categories.map(category => (
+        <section>
+          <h2 class="text-xl font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200">{category.title}</h2>
+          <div class="space-y-3">
+            {category.items.map(item => (
+              <a href={item.url} target="_blank" rel="noopener noreferrer" class="block group p-4 rounded-lg border border-gray-200 hover:border-vex-red hover:shadow-sm transition-all">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-medium text-gray-900 group-hover:text-vex-red transition-colors">{item.name}</h3>
+                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </div>
+                <p class="text-sm text-gray-500 mt-1">{item.description}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

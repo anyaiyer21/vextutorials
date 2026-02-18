@@ -1,0 +1,45 @@
+---
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const thumbnailUrl = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+---
+
+<div class="youtube-embed relative aspect-video bg-gray-900 rounded-lg overflow-hidden my-6 cursor-pointer group" data-youtube-id={id}>
+  <img
+    src={thumbnailUrl}
+    alt={`Video thumbnail: ${title}`}
+    class="w-full h-full object-cover"
+    loading="lazy"
+  />
+  <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+    <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center group-hover:bg-red-700 transition-colors shadow-lg">
+      <svg class="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </div>
+  </div>
+  <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
+    <p class="text-white text-sm font-medium">{title}</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.youtube-embed').forEach(container => {
+    container.addEventListener('click', () => {
+      const id = (container as HTMLElement).dataset.youtubeId;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+      iframe.title = container.querySelector('p')?.textContent || '';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'absolute inset-0 w-full h-full';
+      container.innerHTML = '';
+      container.appendChild(iframe);
+      container.classList.remove('cursor-pointer');
+    });
+  });
+</script>

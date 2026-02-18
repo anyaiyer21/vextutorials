@@ -1,0 +1,61 @@
+---
+interface Props {
+  blocksImage?: string;
+  blocksAlt?: string;
+}
+
+const { blocksImage, blocksAlt = 'VEXcode Blocks program' } = Astro.props;
+---
+
+<div class="code-tabs my-6 border border-gray-200 rounded-lg overflow-hidden" data-active="python">
+  <div class="flex border-b border-gray-200 bg-gray-50">
+    <button
+      class="tab-btn px-4 py-2 text-sm font-medium transition-colors border-b-2 border-vex-red text-vex-red"
+      data-tab="python"
+    >
+      Python
+    </button>
+    {blocksImage && (
+      <button
+        class="tab-btn px-4 py-2 text-sm font-medium transition-colors border-b-2 border-transparent text-gray-500 hover:text-gray-700"
+        data-tab="blocks"
+      >
+        Blocks
+      </button>
+    )}
+  </div>
+  <div class="tab-content" data-content="python">
+    <slot />
+  </div>
+  {blocksImage && (
+    <div class="tab-content hidden p-4" data-content="blocks">
+      <img src={blocksImage} alt={blocksAlt} class="max-w-full rounded" />
+    </div>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll('.code-tabs').forEach(container => {
+    const buttons = container.querySelectorAll('.tab-btn');
+    const contents = container.querySelectorAll('.tab-content');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = (btn as HTMLElement).dataset.tab;
+        buttons.forEach(b => {
+          b.classList.remove('border-vex-red', 'text-vex-red');
+          b.classList.add('border-transparent', 'text-gray-500');
+        });
+        btn.classList.add('border-vex-red', 'text-vex-red');
+        btn.classList.remove('border-transparent', 'text-gray-500');
+        contents.forEach(c => {
+          if ((c as HTMLElement).dataset.content === tab) {
+            c.classList.remove('hidden');
+          } else {
+            c.classList.add('hidden');
+          }
+        });
+      });
+    });
+  });
+</script>

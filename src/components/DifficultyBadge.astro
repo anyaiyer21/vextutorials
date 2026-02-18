@@ -1,0 +1,27 @@
+---
+interface Props {
+  level: 'beginner' | 'intermediate' | 'advanced';
+  size?: 'sm' | 'md';
+}
+
+const { level, size = 'sm' } = Astro.props;
+
+const colors = {
+  beginner: 'bg-green-100 text-green-800',
+  intermediate: 'bg-amber-100 text-amber-800',
+  advanced: 'bg-red-100 text-red-800',
+};
+
+const dots = {
+  beginner: 'bg-green-500',
+  intermediate: 'bg-amber-500',
+  advanced: 'bg-red-500',
+};
+
+const sizeClasses = size === 'sm' ? 'text-xs px-2 py-0.5' : 'text-sm px-2.5 py-1';
+---
+
+<span class={`inline-flex items-center gap-1.5 rounded-full font-medium capitalize ${colors[level]} ${sizeClasses}`}>
+  <span class={`w-1.5 h-1.5 rounded-full ${dots[level]}`}></span>
+  {level}
+</span>

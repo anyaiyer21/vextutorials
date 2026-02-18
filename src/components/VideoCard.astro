@@ -1,0 +1,60 @@
+---
+import DifficultyBadge from './DifficultyBadge.astro';
+
+interface Props {
+  title: string;
+  youtubeId: string;
+  channel: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  duration: string;
+  type: 'tutorial' | 'match' | 'reveal';
+}
+
+const { title, youtubeId, channel, difficulty, duration, type } = Astro.props;
+const thumbnailUrl = `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg`;
+
+const typeLabels = {
+  tutorial: 'Tutorial',
+  match: 'Match',
+  reveal: 'Robot Reveal',
+};
+---
+
+<div class="youtube-card border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow cursor-pointer group" data-youtube-id={youtubeId}>
+  <div class="relative aspect-video bg-gray-900">
+    <img
+      src={thumbnailUrl}
+      alt={title}
+      class="w-full h-full object-cover"
+      loading="lazy"
+    />
+    <div class="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
+      <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity">
+        <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+    </div>
+    <span class="absolute bottom-1 right-1 bg-black/80 text-white text-xs px-1.5 py-0.5 rounded">{duration}</span>
+  </div>
+  <div class="p-3">
+    <h3 class="font-medium text-sm text-gray-900 line-clamp-2 mb-1 group-hover:text-vex-red transition-colors">{title}</h3>
+    <div class="flex items-center gap-2 text-xs text-gray-500">
+      <span>{channel}</span>
+      <span>·</span>
+      <span>{typeLabels[type]}</span>
+    </div>
+    <div class="mt-2">
+      <DifficultyBadge level={difficulty} />
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.youtube-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = (card as HTMLElement).dataset.youtubeId;
+      window.open(`https://www.youtube.com/watch?v=${id}`, '_blank');
+    });
+  });
+</script>

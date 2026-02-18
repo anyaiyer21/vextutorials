@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vextutorials.com/sitemap-index.xml

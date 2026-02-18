@@ -1,0 +1,73 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import DifficultyBadge from '../components/DifficultyBadge.astro';
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  difficulty?: 'beginner' | 'intermediate' | 'advanced';
+  readingTime?: string;
+  headings: { depth: number; slug: string; text: string }[];
+  sidebarSections: NavSection[];
+  prevPage?: { label: string; href: string };
+  nextPage?: { label: string; href: string };
+}
+
+const { title, description, difficulty, readingTime, headings, sidebarSections, prevPage, nextPage } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex gap-8">
+      <Sidebar sections={sidebarSections} />
+
+      <article class="flex-1 min-w-0">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            {difficulty && <DifficultyBadge level={difficulty} size="md" />}
+            {readingTime && <span class="text-sm text-gray-400">{readingTime}</span>}
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">{title}</h1>
+        </div>
+
+        <div class="prose max-w-none">
+          <slot />
+        </div>
+
+        <!-- Prev/Next navigation -->
+        <nav class="flex justify-between items-center mt-12 pt-8 border-t border-gray-200">
+          {prevPage ? (
+            <a href={prevPage.href} class="group flex items-center gap-2 text-sm text-gray-500 hover:text-vex-red transition-colors">
+              <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>{prevPage.label}</span>
+            </a>
+          ) : <span />}
+          {nextPage ? (
+            <a href={nextPage.href} class="group flex items-center gap-2 text-sm text-gray-500 hover:text-vex-red transition-colors">
+              <span>{nextPage.label}</span>
+              <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          ) : <span />}
+        </nav>
+      </article>
+
+      <TableOfContents headings={headings} />
+    </div>
+  </div>
+</BaseLayout>

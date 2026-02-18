@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { getCollection } from 'astro:content';
+
+const allVideos = await getCollection('videos');
+const tutorials = allVideos.filter(v => v.data.type === 'tutorial');
+const matches = allVideos.filter(v => v.data.type === 'match');
+const reveals = allVideos.filter(v => v.data.type === 'reveal');
+---
+
+<BaseLayout title="Videos" description="Curated video library of VEX IQ autonomous programming tutorials, match recordings, and robot reveals.">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <div class="mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">Video Library</h1>
+      <p class="text-lg text-gray-500 max-w-2xl">Curated videos from the VEX community — tutorials, match recordings, and robot reveals.</p>
+    </div>
+
+    {tutorials.length > 0 && (
+      <section class="mb-12">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Tutorials</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {tutorials.map(video => (
+            <VideoCard
+              title={video.data.title}
+              youtubeId={video.data.youtubeId}
+              channel={video.data.channel}
+              difficulty={video.data.difficulty}
+              duration={video.data.duration}
+              type={video.data.type}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {matches.length > 0 && (
+      <section class="mb-12">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Match Recordings</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {matches.map(video => (
+            <VideoCard
+              title={video.data.title}
+              youtubeId={video.data.youtubeId}
+              channel={video.data.channel}
+              difficulty={video.data.difficulty}
+              duration={video.data.duration}
+              type={video.data.type}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {reveals.length > 0 && (
+      <section class="mb-12">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Robot Reveals</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {reveals.map(video => (
+            <VideoCard
+              title={video.data.title}
+              youtubeId={video.data.youtubeId}
+              channel={video.data.channel}
+              difficulty={video.data.difficulty}
+              duration={video.data.duration}
+              type={video.data.type}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {allVideos.length === 0 && (
+      <div class="text-center py-16 text-gray-400">
+        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <p class="text-lg font-medium">Video library coming soon!</p>
+        <p class="text-sm mt-1">We're curating the best VEX IQ programming videos from the community.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

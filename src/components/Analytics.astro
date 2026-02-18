@@ -1,0 +1,14 @@
+---
+// GA4 analytics — only loads when GA_ID environment variable is set
+const gaId = import.meta.env.PUBLIC_GA_ID;
+---
+
+{gaId && (
+  <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+  <script define:vars={{ gaId }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', gaId);
+  </script>
+)}

@@ -1,0 +1,42 @@
+---
+title: "Gyro Turns"
+description: "Use the inertial sensor to make precise, repeatable turns in your autonomous routines."
+difficulty: "intermediate"
+order: 2
+section: "intermediate"
+readingTime: "15 min read"
+prerequisites:
+  - "Sensor Introduction"
+  - "PID Control"
+objectives:
+  - "Understand why gyro-based turns are more reliable than timed turns"
+  - "Implement a basic gyro turn function"
+  - "Add PID control to gyro turns"
+  - "Handle edge cases like angle wrapping"
+---
+
+## Coming Soon
+
+This tutorial is under development. Check back soon for a complete guide to gyro-based turns.
+
+### Preview
+
+Gyro turns use the inertial sensor to measure your robot's heading and turn to exact angles, regardless of battery level, surface friction, or wheel wear.
+
+```python
+def gyro_turn(target_angle, speed=30):
+    """Turn to a specific heading using the inertial sensor."""
+    inertial.set_heading(0)
+
+    if target_angle > 0:
+        drivetrain.turn(RIGHT)
+    else:
+        drivetrain.turn(LEFT)
+
+    while abs(inertial.heading() - abs(target_angle)) > 2:
+        wait(20, MSEC)
+
+    drivetrain.stop()
+```
+
+*Full tutorial coming soon!*

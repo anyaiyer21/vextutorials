@@ -1,0 +1,105 @@
+---
+const navItems = [
+  { label: 'Getting Started', href: '/getting-started/what-is-autonomous/' },
+  { label: 'Tutorials', href: '/tutorials/' },
+  { label: 'Mix n Match', href: '/mix-n-match/game-breakdown/' },
+  { label: 'Videos', href: '/videos/' },
+  { label: 'Resources', href: '/resources/' },
+];
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 bg-white border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2 font-bold text-xl text-gray-900 hover:text-vex-red transition-colors">
+        <svg class="w-8 h-8 text-vex-red" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="6" fill="currentColor"/>
+          <path d="M8 10l5 12h6l5-12h-4l-4 8.5L12.5 10H8z" fill="white"/>
+        </svg>
+        VEX Tutorials
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-1">
+        {navItems.map(item => (
+          <a
+            href={item.href}
+            class:list={[
+              'px-3 py-2 rounded-md text-sm font-medium transition-colors',
+              currentPath.startsWith(item.href.split('/').slice(0, 2).join('/') + '/')
+                ? 'text-vex-red bg-vex-red-light'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+        <a
+          href="/about/"
+          class:list={[
+            'px-3 py-2 rounded-md text-sm font-medium transition-colors',
+            currentPath.startsWith('/about/')
+              ? 'text-vex-red bg-vex-red-light'
+              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+          ]}
+        >
+          About
+        </a>
+      </nav>
+
+      <!-- Mobile hamburger -->
+      <button
+        id="mobile-menu-btn"
+        class="md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
+    <nav class="px-4 py-3 space-y-1">
+      {navItems.map(item => (
+        <a
+          href={item.href}
+          class:list={[
+            'block px-3 py-2 rounded-md text-base font-medium transition-colors',
+            currentPath.startsWith(item.href.split('/').slice(0, 2).join('/') + '/')
+              ? 'text-vex-red bg-vex-red-light'
+              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href="/about/"
+        class:list={[
+          'block px-3 py-2 rounded-md text-base font-medium transition-colors',
+          currentPath.startsWith('/about/')
+            ? 'text-vex-red bg-vex-red-light'
+            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+        ]}
+      >
+        About
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    menu?.classList.toggle('hidden');
+  });
+</script>

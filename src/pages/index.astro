@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TutorialCard from '../components/TutorialCard.astro';
+import DifficultyBadge from '../components/DifficultyBadge.astro';
+---
+
+<BaseLayout title="Home" description="Learn VEX IQ autonomous programming from basics to advanced. Tutorials, strategies, and code for competition robotics.">
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+      <div class="max-w-3xl">
+        <p class="text-vex-red font-semibold mb-3 text-sm uppercase tracking-wider">VEX IQ Autonomous Programming</p>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+          Master autonomous coding for VEX IQ competitions
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-300 mb-8 leading-relaxed">
+          Step-by-step tutorials from your first program to advanced PID control and odometry. Written by a competition family with 3 years of experience.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/getting-started/what-is-autonomous/" class="inline-flex items-center px-6 py-3 bg-vex-red hover:bg-vex-red-dark text-white font-semibold rounded-lg transition-colors">
+            Start Learning
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+          <a href="/tutorials/" class="inline-flex items-center px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg transition-colors">
+            Browse Tutorials
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Difficulty paths -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">Choose your level</h2>
+    <p class="text-gray-500 text-center mb-10">Whether you're just starting or pushing for excellence, we have tutorials for you.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a href="/tutorials/#beginner" class="group block border-2 border-green-200 rounded-xl p-6 hover:border-green-400 hover:shadow-lg transition-all">
+        <DifficultyBadge level="beginner" size="md" />
+        <h3 class="text-xl font-bold text-gray-900 mt-3 mb-2 group-hover:text-green-700 transition-colors">Beginner</h3>
+        <p class="text-sm text-gray-500">Drivetrain basics, sensors, and your first autonomous routine. No prior coding experience needed.</p>
+        <ul class="mt-4 text-sm text-gray-600 space-y-1">
+          <li>Drivetrain Basics</li>
+          <li>Sensor Introduction</li>
+          <li>Simple Autonomous</li>
+          <li>Timing vs. Sensors</li>
+        </ul>
+      </a>
+      <a href="/tutorials/#intermediate" class="group block border-2 border-amber-200 rounded-xl p-6 hover:border-amber-400 hover:shadow-lg transition-all">
+        <DifficultyBadge level="intermediate" size="md" />
+        <h3 class="text-xl font-bold text-gray-900 mt-3 mb-2 group-hover:text-amber-700 transition-colors">Intermediate</h3>
+        <p class="text-sm text-gray-500">PID control, gyro turns, odometry basics, and more consistent autonomous routines.</p>
+        <ul class="mt-4 text-sm text-gray-600 space-y-1">
+          <li>PID Control</li>
+          <li>Gyro Turns</li>
+          <li>Odometry Basics</li>
+          <li>Alignment Strategies</li>
+        </ul>
+      </a>
+      <a href="/tutorials/#advanced" class="group block border-2 border-red-200 rounded-xl p-6 hover:border-red-400 hover:shadow-lg transition-all">
+        <DifficultyBadge level="advanced" size="md" />
+        <h3 class="text-xl font-bold text-gray-900 mt-3 mb-2 group-hover:text-red-700 transition-colors">Advanced</h3>
+        <p class="text-sm text-gray-500">Full odometry, pure pursuit, motion profiling, and competition-winning code architecture.</p>
+        <ul class="mt-4 text-sm text-gray-600 space-y-1">
+          <li>Full Odometry</li>
+          <li>Pure Pursuit</li>
+          <li>Motion Profiling</li>
+          <li>Sensor Fusion</li>
+        </ul>
+      </a>
+    </div>
+  </section>
+
+  <!-- Season spotlight -->
+  <section class="bg-gray-50 border-y border-gray-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+      <div class="flex flex-col md:flex-row items-center gap-8">
+        <div class="flex-1">
+          <p class="text-vex-red font-semibold text-sm uppercase tracking-wider mb-2">2025-2026 Season</p>
+          <h2 class="text-3xl font-bold text-gray-900 mb-4">Mix n Match</h2>
+          <p class="text-gray-600 mb-6">
+            Get the breakdown on this season's game — scoring analysis, strategy guides, and example autonomous routines that actually work in competition.
+          </p>
+          <a href="/mix-n-match/game-breakdown/" class="inline-flex items-center px-5 py-2.5 bg-vex-red hover:bg-vex-red-dark text-white font-semibold rounded-lg transition-colors text-sm">
+            View Game Analysis
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="w-full md:w-80 h-48 bg-gray-200 rounded-xl flex items-center justify-center text-gray-400">
+          <div class="text-center">
+            <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <p class="text-sm">Field diagram coming soon</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Getting started CTA -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="text-2xl font-bold text-gray-900 mb-8">Getting Started</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <TutorialCard
+        title="What is Autonomous?"
+        description="Understand what autonomous programming means in VEX IQ and why it matters for competition."
+        href="/getting-started/what-is-autonomous/"
+        readingTime="5 min"
+      />
+      <TutorialCard
+        title="Hardware Overview"
+        description="Get to know the VEX IQ brain, motors, and sensors you'll be programming."
+        href="/getting-started/hardware-overview/"
+        readingTime="8 min"
+      />
+      <TutorialCard
+        title="Setting Up VEXcode"
+        description="Install VEXcode IQ and get your development environment ready."
+        href="/getting-started/setting-up-vexcode/"
+        readingTime="6 min"
+      />
+      <TutorialCard
+        title="Your First Program"
+        description="Write your first autonomous program — drive straight and make a turn."
+        href="/getting-started/first-program/"
+        readingTime="10 min"
+      />
+    </div>
+  </section>
+</BaseLayout>
