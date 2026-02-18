@@ -22,7 +22,7 @@ Step-by-step tutorials for VEX IQ competition autonomous programming, covering e
 
 ```bash
 # Clone the repo
-git clone https://github.com/anyaiyer/vextutorials.git
+git clone https://github.com/anyaiyer21/vextutorials.git
 cd vextutorials
 
 # Install dependencies

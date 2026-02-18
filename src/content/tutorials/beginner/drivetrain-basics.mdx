@@ -14,6 +14,8 @@ objectives:
   - "Write basic movement sequences"
 ---
 
+import CodeTabs from '../../../components/CodeTabs.astro';
+
 # Drivetrain Basics
 
 Your robot's drivetrain is the system of motors, gears, and wheels that makes it move. Think of it like the engine and wheels on a car — without it, your robot is just sitting there looking pretty.
@@ -56,6 +58,7 @@ Here is the good news: **for autonomous programming, it does not matter**. We us
 
 Before we can command our drivetrain, we need to tell the program which motors are connected and some measurements about our wheels. Here is the basic setup:
 
+<CodeTabs blocksImage="/images/blocks/beginner/motor-and-drivetrain-config.png" blocksAlt="Motor and drivetrain configuration in VEXcode Blocks">
 ```python
 # Configure individual motors
 left_motor = Motor(Ports.PORT1, False)
@@ -65,6 +68,7 @@ right_motor = Motor(Ports.PORT6, True)  # Reversed!
 drivetrain = Drivetrain(left_motor, right_motor, 200, 176)
 # 200mm wheel travel, 176mm track width
 ```
+</CodeTabs>
 
 Let's break that down piece by piece.
 
@@ -99,42 +103,52 @@ Now for the fun part — actually making the robot move! Here are the commands y
 
 ### Driving a Specific Distance
 
+<CodeTabs blocksImage="/images/blocks/beginner/drive-for-command.png" blocksAlt="Drive for distance command in VEXcode Blocks">
 ```python
 drivetrain.drive_for(FORWARD, 12, INCHES)
 ```
+</CodeTabs>
 
 This drives forward exactly 12 inches and then stops. You can also use `REVERSE` instead of `FORWARD` to go backward. The robot will not execute the next line of code until it finishes driving — this is called a **blocking** command.
 
 ### Turning a Specific Angle
 
+<CodeTabs blocksImage="/images/blocks/beginner/turn-for-command.png" blocksAlt="Turn for angle command in VEXcode Blocks">
 ```python
 drivetrain.turn_for(RIGHT, 90, DEGREES)
 ```
+</CodeTabs>
 
 This turns the robot 90 degrees to the right and then stops. Use `LEFT` for left turns. Like `drive_for`, this is a blocking command.
 
 ### Setting the Speed
 
+<CodeTabs blocksImage="/images/blocks/beginner/set-drive-velocity.png" blocksAlt="Set drive velocity in VEXcode Blocks">
 ```python
 drivetrain.set_drive_velocity(50, PERCENT)
 ```
+</CodeTabs>
 
 This sets how fast the robot drives. The value is a percentage of the motor's maximum speed. You can also set the turning speed separately:
 
+<CodeTabs blocksImage="/images/blocks/beginner/set-turn-velocity.png" blocksAlt="Set turn velocity in VEXcode Blocks">
 ```python
 drivetrain.set_turn_velocity(30, PERCENT)
 ```
+</CodeTabs>
 
 ### Continuous Driving
 
 Sometimes you want the robot to just start driving and stop later (maybe when a sensor detects something). For that, use:
 
+<CodeTabs blocksImage="/images/blocks/beginner/continuous-driving.png" blocksAlt="Continuous driving with stop in VEXcode Blocks">
 ```python
 drivetrain.drive(FORWARD)
 # Robot keeps driving...
 # Some time later:
 drivetrain.stop()
 ```
+</CodeTabs>
 
 Unlike `drive_for`, the `drive()` command is **non-blocking** — your code keeps running while the robot moves. We will use this a lot when we get to sensor-based driving.
 
@@ -148,16 +162,19 @@ It might seem like faster is better, but for autonomous programs, **slower is us
 
 A good starting speed for autonomous is **30-50%**. You can always increase it later once your routine is working reliably.
 
+<CodeTabs blocksImage="/images/blocks/beginner/starting-speed-config.png" blocksAlt="Starting speed configuration in VEXcode Blocks">
 ```python
 # A good starting configuration
 drivetrain.set_drive_velocity(40, PERCENT)
 drivetrain.set_turn_velocity(25, PERCENT)
 ```
+</CodeTabs>
 
 ## Example: Drive in an L-Shape
 
 Let's write our first real movement sequence. We will drive forward, turn right, and drive forward again to trace an "L" shape on the floor.
 
+<CodeTabs blocksImage="/images/blocks/beginner/l-shape-pattern.png" blocksAlt="L-shape driving pattern in VEXcode Blocks">
 ```python
 # L-shape pattern
 drivetrain.set_drive_velocity(40, PERCENT)
@@ -172,6 +189,7 @@ drivetrain.turn_for(RIGHT, 90, DEGREES)
 # Drive the horizontal part of the L
 drivetrain.drive_for(FORWARD, 12, INCHES)
 ```
+</CodeTabs>
 
 That is it! Six lines of actual movement code and your robot traces a clean L-shape. Try changing the distances and see what happens.
 
@@ -179,6 +197,7 @@ That is it! Six lines of actual movement code and your robot traces a clean L-sh
 
 Now let's level up. A square is just four sides with four 90-degree turns:
 
+<CodeTabs blocksImage="/images/blocks/beginner/square-pattern.png" blocksAlt="Square driving pattern in VEXcode Blocks">
 ```python
 # Square pattern
 drivetrain.set_drive_velocity(40, PERCENT)
@@ -189,6 +208,7 @@ for i in range(4):
     drivetrain.drive_for(FORWARD, 18, INCHES)
     drivetrain.turn_for(RIGHT, 90, DEGREES)
 ```
+</CodeTabs>
 
 Using a `for` loop keeps our code clean. If you run this and the robot does not end up exactly where it started, do not worry — that is totally normal. Small errors in each turn add up. We will learn how to fix this with sensors in the next tutorial.
 

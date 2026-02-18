@@ -14,6 +14,8 @@ objectives:
   - "Build a simple sensor-based autonomous routine"
 ---
 
+import CodeTabs from '../../../components/CodeTabs.astro';
+
 # Sensor Introduction
 
 In the last tutorial, we drove set distances and turned set angles. That works, but it has a big problem: your robot is basically driving blind. If the wheels slip a little, if the battery is low, or if someone bumps the field — everything is off.
@@ -34,14 +36,17 @@ The distance sensor is one of the most useful sensors in VEX IQ. It measures how
 
 ### Setting It Up
 
+<CodeTabs blocksImage="/images/blocks/beginner/distance-sensor-setup.png" blocksAlt="Distance sensor setup in VEXcode Blocks">
 ```python
 distance_sensor = Distance(Ports.PORT2)
 ```
+</CodeTabs>
 
 Plug the sensor into any available port on the brain and use that port number in your code.
 
 ### Reading Values
 
+<CodeTabs blocksImage="/images/blocks/beginner/distance-reading-values.png" blocksAlt="Reading distance sensor values in VEXcode Blocks">
 ```python
 # Get distance in millimeters
 dist = distance_sensor.object_distance(MM)
@@ -49,6 +54,7 @@ dist = distance_sensor.object_distance(MM)
 # Or in inches
 dist = distance_sensor.object_distance(INCHES)
 ```
+</CodeTabs>
 
 The sensor returns a number representing how far away the nearest object is. If nothing is in range, it returns a very large number.
 
@@ -56,6 +62,7 @@ The sensor returns a number representing how far away the nearest object is. If 
 
 This is the classic distance sensor use case. Instead of guessing how far to drive, we drive until we are a specific distance from the wall:
 
+<CodeTabs blocksImage="/images/blocks/beginner/drive-until-near-wall.png" blocksAlt="Drive until near wall using distance sensor in VEXcode Blocks">
 ```python
 distance_sensor = Distance(Ports.PORT2)
 
@@ -67,6 +74,7 @@ while distance_sensor.object_distance(MM) > 100:
 
 drivetrain.stop()
 ```
+</CodeTabs>
 
 Let's walk through this:
 
@@ -91,17 +99,21 @@ The bumper sensor is the simplest sensor in VEX IQ. It is basically a button —
 
 ### Setting It Up
 
+<CodeTabs blocksImage="/images/blocks/beginner/bumper-sensor-setup.png" blocksAlt="Bumper sensor setup in VEXcode Blocks">
 ```python
 bumper = Bumper(Ports.PORT4)
 ```
+</CodeTabs>
 
 ### Reading Values
 
+<CodeTabs blocksImage="/images/blocks/beginner/bumper-pressing-check.png" blocksAlt="Check if bumper is pressing in VEXcode Blocks">
 ```python
 if bumper.pressing():
     # The bumper is being pressed right now
     drivetrain.stop()
 ```
+</CodeTabs>
 
 That is it. One function, one true/false answer.
 
@@ -109,6 +121,7 @@ That is it. One function, one true/false answer.
 
 The bumper sensor is great for **wall alignment**. Drive your robot gently into a wall until the bumper presses, then you know you are flush against it. This gives you a consistent starting position for the rest of your autonomous routine.
 
+<CodeTabs blocksImage="/images/blocks/beginner/wall-alignment.png" blocksAlt="Wall alignment using bumper sensor in VEXcode Blocks">
 ```python
 # Drive slowly into a wall for alignment
 drivetrain.set_drive_velocity(20, PERCENT)
@@ -119,6 +132,7 @@ while not bumper.pressing():
 
 drivetrain.stop()
 ```
+</CodeTabs>
 
 Keep the speed low here. You do not want to slam into the wall at full speed — that is hard on the robot and on the wall.
 
@@ -128,12 +142,15 @@ The color sensor can detect colors and whether an object is close to it. This is
 
 ### Setting It Up
 
+<CodeTabs blocksImage="/images/blocks/beginner/color-sensor-setup.png" blocksAlt="Color sensor setup in VEXcode Blocks">
 ```python
 color_sensor = ColorSensor(Ports.PORT5)
 ```
+</CodeTabs>
 
 ### Detecting Colors
 
+<CodeTabs blocksImage="/images/blocks/beginner/color-detection.png" blocksAlt="Color detection with if-else in VEXcode Blocks">
 ```python
 detected = color_sensor.color()
 
@@ -144,16 +161,19 @@ elif detected == Color.BLUE:
     # It's a blue object
     pass
 ```
+</CodeTabs>
 
 The sensor can detect common colors like red, blue, green, and yellow. The lighting in the room can affect accuracy, so test in the environment where you will be competing.
 
 ### Detecting Nearby Objects
 
+<CodeTabs blocksImage="/images/blocks/beginner/near-object-detection.png" blocksAlt="Near object detection in VEXcode Blocks">
 ```python
 if color_sensor.is_near_object():
     # Something is right in front of the sensor
     pass
 ```
+</CodeTabs>
 
 This is handy for checking if you have successfully picked up a game piece.
 
@@ -173,18 +193,22 @@ The inertial sensor (sometimes called a gyro) measures your robot's **rotation**
 
 ### Setting It Up
 
+<CodeTabs blocksImage="/images/blocks/beginner/inertial-sensor-setup.png" blocksAlt="Inertial sensor setup in VEXcode Blocks">
 ```python
 inertial = Inertial(Ports.PORT3)
 ```
+</CodeTabs>
 
 ### Calibration Is Critical
 
 Here is the one catch: the inertial sensor **must be calibrated** before you use it. During calibration, the robot needs to be completely still.
 
+<CodeTabs blocksImage="/images/blocks/beginner/inertial-calibration.png" blocksAlt="Inertial sensor calibration in VEXcode Blocks">
 ```python
 inertial.calibrate()
 wait(2, SECONDS)
 ```
+</CodeTabs>
 
 Always include this at the start of your autonomous. The `wait(2, SECONDS)` gives the sensor time to finish calibrating. If you skip this, your readings will be garbage.
 
@@ -192,9 +216,11 @@ Always include this at the start of your autonomous. The `wait(2, SECONDS)` give
 
 ### Reading the Heading
 
+<CodeTabs blocksImage="/images/blocks/beginner/inertial-heading.png" blocksAlt="Reading inertial heading in VEXcode Blocks">
 ```python
 current_heading = inertial.heading()
 ```
+</CodeTabs>
 
 This returns a number from 0 to 359.99, representing the robot's current heading in degrees. Think of it like a compass — 0 is straight ahead (wherever the robot was pointing when you reset it), 90 is to the right, 180 is behind you, and 270 is to the left.
 
@@ -204,6 +230,7 @@ Remember in the last tutorial when we used `drivetrain.turn_for(RIGHT, 90, DEGRE
 
 With the inertial sensor, you can measure the **actual** rotation:
 
+<CodeTabs blocksImage="/images/blocks/beginner/inertial-based-turn.png" blocksAlt="Accurate turn using inertial sensor in VEXcode Blocks">
 ```python
 inertial = Inertial(Ports.PORT3)
 inertial.calibrate()
@@ -221,6 +248,7 @@ while inertial.heading() < 90:
 
 drivetrain.stop()
 ```
+</CodeTabs>
 
 This turn will be accurate to within a degree or two, every time, on any surface. That is a huge deal when you are chaining multiple moves together.
 
@@ -237,6 +265,7 @@ Let's build a simple autonomous routine that combines the distance sensor and in
 3. Turn exactly 90 degrees to the right
 4. Drive forward again for a set distance
 
+<CodeTabs blocksImage="/images/blocks/beginner/combined-sensor-routine.png" blocksAlt="Combined sensor autonomous routine in VEXcode Blocks">
 ```python
 # ---- Sensor Setup ----
 distance_sensor = Distance(Ports.PORT2)
@@ -272,6 +301,7 @@ wait(500, MSEC)  # Brief pause to settle
 # ---- Step 3: Drive forward ----
 drivetrain.drive_for(FORWARD, 18, INCHES)
 ```
+</CodeTabs>
 
 Notice the `wait(500, MSEC)` calls between moves. These short pauses let the robot come to a complete stop before starting the next action. Without them, momentum can carry over and throw off your next move.
 
@@ -299,6 +329,7 @@ This sounds boring, but trust us — when you are in the pit at a tournament try
 
 Sensors can fail. Wires come loose. If your entire autonomous depends on one sensor reading and that sensor disconnects during a match, your robot might drive off the field. Consider adding timeout conditions:
 
+<CodeTabs blocksImage="/images/blocks/beginner/sensor-timeout-backup.png" blocksAlt="Sensor loop with timeout backup in VEXcode Blocks">
 ```python
 # Drive toward wall, but stop after 5 seconds no matter what
 timer = Timer()
@@ -309,6 +340,7 @@ while distance_sensor.object_distance(MM) > 100 and timer.value() < 5:
 
 drivetrain.stop()
 ```
+</CodeTabs>
 
 This way, even if the distance sensor fails, the robot stops after 5 seconds instead of driving forever.
 

@@ -10,6 +10,8 @@ objectives:
   - "Download and run your program on the robot"
 ---
 
+import CodeTabs from '../../components/CodeTabs.astro';
+
 ## Time to Make Your Robot Move
 
 This is the moment everything comes together. You have the hardware, the software is installed, and now it is time to write actual code that makes your robot do something. By the end of this page, your robot will drive forward, turn, and follow your commands — all on its own.
@@ -42,6 +44,7 @@ Getting the wheel size and track width right is important. If the wheel size is 
 
 When you configure the drivetrain through the Devices panel, VEXcode automatically generates setup code at the top of your Python file. It will look something like this:
 
+<CodeTabs blocksImage="/images/blocks/getting-started/robot-configuration-setup.png" blocksAlt="Robot configuration setup in VEXcode Blocks">
 ```python
 # Library imports
 from vex import *
@@ -55,6 +58,7 @@ right_motor = Motor(Ports.PORT6, True)
 
 drivetrain = SmartDrive(left_motor, right_motor, brain.gyro, 200, 250, 210, MM, 1)
 ```
+</CodeTabs>
 
 Do not worry if those numbers look confusing right now. The important thing is that VEXcode generates this for you. The numbers represent wheel travel, track width, and wheelbase in millimeters.
 
@@ -66,6 +70,7 @@ Let us write the simplest possible autonomous program — drive forward a set di
 
 ### The Code
 
+<CodeTabs blocksImage="/images/blocks/getting-started/drive-forward-basic.png" blocksAlt="Drive forward 12 inches in VEXcode Blocks">
 ```python
 # Library imports
 from vex import *
@@ -85,6 +90,7 @@ drivetrain = SmartDrive(left_motor, right_motor, brain.gyro, 200, 250, 210, MM, 
 # Drive forward 12 inches
 drivetrain.drive_for(FORWARD, 12, INCHES)
 ```
+</CodeTabs>
 
 That is it. One line of actual autonomous code: `drivetrain.drive_for(FORWARD, 12, INCHES)`.
 
@@ -110,6 +116,7 @@ Driving straight is great, but your robot needs to turn to navigate the field. L
 
 ### The Code
 
+<CodeTabs blocksImage="/images/blocks/getting-started/drive-forward-and-turn.png" blocksAlt="Drive forward then turn right in VEXcode Blocks">
 ```python
 # Library imports
 from vex import *
@@ -135,6 +142,7 @@ wait(0.5, SECONDS)
 # Turn right 90 degrees
 drivetrain.turn_for(RIGHT, 90, DEGREES)
 ```
+</CodeTabs>
 
 The new command is `drivetrain.turn_for(RIGHT, 90, DEGREES)`:
 - `RIGHT` — the turn direction (could also be `LEFT`)
@@ -151,6 +159,7 @@ This is one of those small tricks you learn from competition experience. It does
 
 By default, the drivetrain drives and turns at a set speed. You can control this with the `set_drive_velocity` and `set_turn_velocity` commands:
 
+<CodeTabs blocksImage="/images/blocks/getting-started/controlling-speed.png" blocksAlt="Setting drive and turn velocity in VEXcode Blocks">
 ```python
 # Set how fast the robot drives (as a percentage of max speed)
 drivetrain.set_drive_velocity(50, PERCENT)
@@ -163,6 +172,7 @@ drivetrain.drive_for(FORWARD, 12, INCHES)
 wait(0.5, SECONDS)
 drivetrain.turn_for(RIGHT, 90, DEGREES)
 ```
+</CodeTabs>
 
 **Why slow down?** Slower speeds are more accurate. A robot turning at 30% speed will hit 90 degrees much more precisely than one spinning at 100%. For autonomous, accuracy beats speed almost every time. You only have a limited space on the field, and overshooting a turn by 5 degrees can mean missing a game piece entirely.
 
@@ -205,11 +215,13 @@ Here are the problems you are most likely to run into, along with solutions:
 
 Your motor direction is reversed. In the Devices panel, swap the direction setting for your motors. Or in Python, flip the `True`/`False` value in the Motor constructor:
 
+<CodeTabs blocksImage="/images/blocks/getting-started/motor-direction-fix.png" blocksAlt="Fixing motor direction in VEXcode Blocks">
 ```python
 # If the robot goes backward, try changing these
 left_motor = Motor(Ports.PORT1, True)    # was False
 right_motor = Motor(Ports.PORT6, False)  # was True
 ```
+</CodeTabs>
 
 ### The Robot Curves Instead of Driving Straight
 
@@ -259,6 +271,7 @@ The robot should end up right where it started, facing the same direction.
 
 Here is the code to get you started:
 
+<CodeTabs blocksImage="/images/blocks/getting-started/drive-in-square.png" blocksAlt="Drive in a square pattern in VEXcode Blocks">
 ```python
 # Library imports
 from vex import *
@@ -282,6 +295,7 @@ for i in range(4):
     drivetrain.turn_for(RIGHT, 90, DEGREES)
     wait(0.5, SECONDS)
 ```
+</CodeTabs>
 
 Notice we used a `for` loop to repeat the drive-and-turn sequence four times. This is cleaner than writing the same two commands eight times, and it is a good habit to get into.
 

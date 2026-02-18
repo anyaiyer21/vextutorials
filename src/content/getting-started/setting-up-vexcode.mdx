@@ -10,6 +10,8 @@ objectives:
   - "Connect and update your VEX IQ Brain"
 ---
 
+import CodeTabs from '../../components/CodeTabs.astro';
+
 ## Getting Your Software Ready
 
 You have got the hardware. Now you need the software. **VEXcode IQ** is the official programming environment for VEX IQ robots, and it is completely free. Let us get it installed and set up.
@@ -94,6 +96,7 @@ Let us create your first project.
 3. Click **File > New Project**
 4. You will see a code editor with some starter code that looks like this:
 
+<CodeTabs blocksImage="/images/blocks/getting-started/starter-code.png" blocksAlt="VEXcode Blocks starter project">
 ```python
 # Library imports
 from vex import *
@@ -101,6 +104,7 @@ from vex import *
 # Brain should be defined by default
 brain = Brain()
 ```
+</CodeTabs>
 
 This starter code imports the VEX library and creates a Brain object. Every program you write will start with these lines.
 

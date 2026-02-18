@@ -17,7 +17,7 @@ Real-world examples make tutorials more relatable. If you have a story about how
 Know a great VEX IQ programming video? Open an issue with the video link and why you recommend it.
 
 ### Report issues
-Something broken or confusing? [Open an issue](https://github.com/anyaiyer/vextutorials/issues/new).
+Something broken or confusing? [Open an issue](https://github.com/anyaiyer21/vextutorials/issues/new).
 
 ## Getting Started
 

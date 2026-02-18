@@ -10,6 +10,8 @@ objectives:
   - "Understand basic match strategy"
 ---
 
+import CodeTabs from '../../components/CodeTabs.astro';
+
 ## Welcome to Mix n Match
 
 Mix n Match is the **2025-2026 VEX IQ Robotics Competition challenge**. The core objective is simple to describe but tricky to master: **stack Pins and Beams together, then place those stacks into Goals to maximize your score.**
@@ -208,6 +210,7 @@ In Teamwork matches (if your alliance chooses to run autonomous at the start), m
 
 Separate your routines into functions:
 
+<CodeTabs blocksImage="/images/blocks/mix-n-match/organized-auto-functions.png" blocksAlt="Organized autonomous functions in VEXcode Blocks">
 ```python
 def grab_orange_pin():
     # Drive to nearest orange pin and pick it up
@@ -227,6 +230,7 @@ def score_in_floor_goal():
     intake.spin(REVERSE)
     wait(0.5, SECONDS)
 ```
+</CodeTabs>
 
 When your code is organized this way, you can test each piece individually and swap between simple and complex routines at competition.
 
