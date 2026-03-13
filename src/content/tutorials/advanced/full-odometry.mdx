@@ -1,6 +1,6 @@
 ---
 title: "Full Odometry"
-description: "Implement a complete odometry system to track your robot's position on the field."
+description: "Implement a complete 2D position tracking system with arc-based odometry, background threads, and coordinate-based navigation."
 difficulty: "advanced"
 order: 1
 section: "advanced"
@@ -8,27 +8,321 @@ readingTime: "25 min read"
 prerequisites:
   - "Odometry Basics"
   - "PID Control"
+  - "Gyro Turns"
 objectives:
-  - "Understand coordinate systems and position tracking"
-  - "Implement odometry using wheel encoders and inertial sensor"
-  - "Track X, Y position and heading in real-time"
-  - "Use odometry for autonomous navigation"
+  - "Understand arc-based odometry vs dead reckoning"
+  - "Implement a full OdometrySystem class with background tracking"
+  - "Navigate to field coordinates with drive_to_point()"
+  - "Use turn_to_point() for heading toward a coordinate"
+  - "Build a complete coordinate-based competition autonomous"
 ---
 
-## Coming Soon
+import CodeTabs from '../../../components/CodeTabs.astro';
 
-This tutorial is under development. Check back soon for a complete guide to full odometry implementation for VEX IQ.
+## From Dead Reckoning to Arc Odometry
 
-### What is Odometry?
+In Odometry Basics, you learned dead reckoning: assume the robot travels in a straight line each loop, update X and Y accordingly. This works, but it has a flaw.
 
-Odometry is a technique for tracking your robot's position on the field using sensor data. By monitoring wheel rotations and heading changes, you can calculate where your robot is at any moment — and navigate to specific coordinates.
+When the robot is turning *while* driving (like a curve), the straight-line assumption introduces error. The robot is actually traveling along an arc, not a straight line. **Arc-based odometry** accounts for this by modeling the actual curved path.
 
-### Why it matters
+For typical VEX IQ autonomous routines — which are mostly straight lines and point turns — dead reckoning works fine. But if you use smooth curves or need maximum precision, arc odometry is worth the extra complexity.
 
-With odometry, you can:
-- Drive to any (x, y) coordinate on the field
-- Recover from being bumped or pushed
-- Create complex multi-point autonomous routines
-- Know exactly where your robot is at all times
+This tutorial presents the full system: arc odometry, background threads, robust PID navigation, and a complete field coordinate system.
 
-*Full tutorial coming soon!*
+## Field Coordinate System
+
+Establish a consistent coordinate system before writing any navigation code:
+
+- **Origin (0, 0):** Starting position of the robot (typically a corner of the alliance starting zone)
+- **+Y:** Forward (away from starting wall)
+- **+X:** Right (from robot's initial perspective)
+- **Heading 0°:** Facing +Y (forward)
+- **Heading 90°:** Facing +X (right)
+
+Draw this on a picture of the field. Every team member should know where (0, 0) is and which way +Y points. Consistency prevents bugs.
+
+## The Full Odometry System
+
+<CodeTabs blocksImage="/images/blocks/advanced/odometry-system.png" blocksAlt="Full odometry system class in VEXcode Blocks">
+```python
+from vex import *
+import math
+
+brain = Brain()
+left_motor = Motor(Ports.PORT1, False)
+right_motor = Motor(Ports.PORT6, True)
+inertial = Inertial(Ports.PORT3)
+
+# Field constants
+WHEEL_CIRCUMFERENCE_IN = 7.874  # 200mm wheel diameter
+TRACK_WIDTH_IN = 10.0  # Distance between left and right wheels (measure this!)
+
+
+class OdometrySystem:
+    """
+    Full 2D position tracking with arc-based odometry.
+    Run update() in a background thread every 20ms.
+    """
+
+    def __init__(self):
+        self.x = 0.0
+        self.y = 0.0
+        self.heading = 0.0
+        self._prev_left_deg = 0.0
+        self._prev_right_deg = 0.0
+        self._running = True
+
+    def reset(self, x=0.0, y=0.0, heading=0.0):
+        """Reset position to (x, y) facing heading degrees."""
+        self.x = x
+        self.y = y
+        self.heading = heading
+        self._prev_left_deg = left_motor.position(DEGREES)
+        self._prev_right_deg = right_motor.position(DEGREES)
+        inertial.set_heading(heading)
+
+    def update(self):
+        """Update position estimate. Call every 20ms."""
+        left_deg = left_motor.position(DEGREES)
+        right_deg = right_motor.position(DEGREES)
+
+        delta_left = (left_deg - self._prev_left_deg) / 360 * WHEEL_CIRCUMFERENCE_IN
+        delta_right = (right_deg - self._prev_right_deg) / 360 * WHEEL_CIRCUMFERENCE_IN
+
+        self._prev_left_deg = left_deg
+        self._prev_right_deg = right_deg
+
+        # Use inertial for heading (more reliable than encoder-based)
+        self.heading = inertial.heading()
+        heading_rad = math.radians(self.heading)
+
+        # Arc odometry: if both wheels moved differently, robot curved
+        delta_dist = (delta_left + delta_right) / 2
+        delta_theta = (delta_right - delta_left) / TRACK_WIDTH_IN
+
+        if abs(delta_theta) < 1e-9:  # Straight line
+            self.x += delta_dist * math.sin(heading_rad)
+            self.y += delta_dist * math.cos(heading_rad)
+        else:  # Arc
+            radius = delta_dist / delta_theta
+            self.x += radius * (math.cos(heading_rad - delta_theta / 2) - math.cos(heading_rad + delta_theta / 2))
+            self.y += radius * (math.sin(heading_rad + delta_theta / 2) - math.sin(heading_rad - delta_theta / 2))
+
+    def get_position(self):
+        """Returns (x, y, heading)."""
+        return self.x, self.y, self.heading
+
+    def distance_to(self, target_x, target_y):
+        """Returns distance to target coordinates."""
+        return math.sqrt((target_x - self.x) ** 2 + (target_y - self.y) ** 2)
+
+    def angle_to(self, target_x, target_y):
+        """Returns the heading needed to face target coordinates."""
+        dx = target_x - self.x
+        dy = target_y - self.y
+        angle = math.degrees(math.atan2(dx, dy))
+        return angle % 360
+
+    def run_loop(self):
+        """Background thread function."""
+        while self._running:
+            self.update()
+            wait(20, MSEC)
+
+
+# Create global odometry instance
+odom = OdometrySystem()
+```
+</CodeTabs>
+
+## PID Controllers and Navigation Functions
+
+<CodeTabs blocksImage="/images/blocks/advanced/navigation-functions.png" blocksAlt="Navigation functions in VEXcode Blocks">
+```python
+class PIDController:
+    def __init__(self, kp, ki, kd, max_integral=50):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.max_integral = max_integral
+        self.integral = 0
+        self.prev_error = 0
+
+    def calculate(self, error):
+        self.integral += error
+        self.integral = max(-self.max_integral, min(self.max_integral, self.integral))
+        derivative = error - self.prev_error
+        self.prev_error = error
+        return self.kp * error + self.ki * self.integral + self.kd * derivative
+
+    def reset(self):
+        self.integral = 0
+        self.prev_error = 0
+
+
+drive_pid = PIDController(kp=2.5, ki=0.005, kd=0.2, max_integral=30)
+turn_pid = PIDController(kp=1.8, ki=0.003, kd=0.3, max_integral=40)
+
+
+def turn_to_heading(target_heading, tolerance=1.5):
+    """Turn to absolute heading with PID."""
+    turn_pid.reset()
+    settled = 0
+    while True:
+        current = inertial.heading()
+        error = target_heading - current
+        if error > 180: error -= 360
+        elif error < -180: error += 360
+        if abs(error) <= tolerance:
+            settled += 1
+            if settled >= 5: break
+        else:
+            settled = 0
+        power = max(-80, min(80, turn_pid.calculate(error)))
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(REVERSE, power, PERCENT)
+        wait(20, MSEC)
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+
+
+def turn_to_point(target_x, target_y):
+    """Turn to face a specific field coordinate."""
+    angle = odom.angle_to(target_x, target_y)
+    turn_to_heading(angle)
+
+
+def drive_to_point(target_x, target_y, stop_dist=0.5, max_power=80):
+    """
+    Navigate to (target_x, target_y) on the field.
+    First turns to face the target, then drives with distance PID.
+    """
+    # Turn to face target
+    turn_to_point(target_x, target_y)
+    wait(100, MSEC)
+
+    # Drive to target
+    drive_pid.reset()
+    settled = 0
+
+    while True:
+        dist = odom.distance_to(target_x, target_y)
+
+        if dist <= stop_dist:
+            settled += 1
+            if settled >= 5: break
+        else:
+            settled = 0
+
+        # Scale distance error to power units
+        error = dist * 15  # Tune this multiplier
+        power = max(-max_power, min(max_power, drive_pid.calculate(error)))
+
+        # Small heading correction while driving
+        target_heading = odom.angle_to(target_x, target_y)
+        current_heading = inertial.heading()
+        heading_error = target_heading - current_heading
+        if heading_error > 180: heading_error -= 360
+        elif heading_error < -180: heading_error += 360
+        correction = heading_error * 0.5
+
+        left_motor.spin(FORWARD, power + correction, PERCENT)
+        right_motor.spin(FORWARD, power - correction, PERCENT)
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+```
+</CodeTabs>
+
+### Heading Correction While Driving
+
+Notice the heading correction in `drive_to_point()`. While driving forward, small disturbances can push the robot off course. By continuously comparing the actual heading to the desired heading (toward the target point) and applying a small differential power correction, the robot self-steers.
+
+This `correction = heading_error * 0.5` is essentially a proportional controller for steering. The `0.5` gain controls how aggressively the robot corrects course. Too high and it oscillates; too low and it drifts.
+
+## Complete Competition Autonomous
+
+<CodeTabs blocksImage="/images/blocks/advanced/full-auto-odom.png" blocksAlt="Full autonomous with odometry in VEXcode Blocks">
+```python
+def autonomous():
+    """Complete Mix n Match autonomous routine using odometry."""
+    # Initialize
+    inertial.calibrate()
+    wait(2, SECONDS)
+    odom.reset(x=0, y=0, heading=0)
+
+    # Start odometry background thread
+    odom_thread = Thread(odom.run_loop)
+
+    # --- Score Pin Stack 1 ---
+    drive_to_point(0, 20)     # Drive to first pin
+    # ... intake pin ...
+    drive_to_point(6, 28)     # Drive to floor goal
+    # ... release stack ...
+    wait(200, MSEC)
+
+    # --- Score Pin Stack 2 ---
+    drive_to_point(0, 14)     # Return to field
+    turn_to_heading(270)       # Face left side
+    drive_to_point(-12, 14)   # Drive to second pin area
+    # ... intake pin ...
+    drive_to_point(-6, 28)    # Drive to second goal
+    # ... release ...
+
+    # --- Return to safe zone ---
+    drive_to_point(0, 6)      # Return to starting area
+    turn_to_heading(0)         # Face forward
+
+
+autonomous()
+```
+</CodeTabs>
+
+## Measuring Your Robot for Odometry
+
+Accurate odometry requires accurate robot measurements:
+
+**Wheel circumference:**
+Mark a spot on the wheel and the floor. Drive the robot exactly forward and count rotations. Divide distance by rotations to get circumference. Repeat 5 times and average.
+
+**Track width:**
+Measure from the contact patch center of the left wheel to the contact patch center of the right wheel. This is the lateral distance, not motor-to-motor.
+
+**Verify your numbers:**
+```python
+# Test: drive exactly 24 inches and check odometry X/Y
+reset_position()
+odom_thread = Thread(odom.run_loop)
+pid_drive(24)
+print(odom.get_position())  # Should read (0, 24, 0) or close
+```
+
+If the Y reading is off, your wheel circumference is wrong. If X drifts while driving straight, your track width or motor mapping is wrong.
+
+## Debugging Odometry
+
+Display position on the Brain screen to debug:
+
+```python
+def display_position_loop():
+    while True:
+        x, y, h = odom.get_position()
+        brain.screen.clear_screen()
+        brain.screen.set_cursor(1, 1)
+        brain.screen.print("X: {:.1f}".format(x))
+        brain.screen.next_row()
+        brain.screen.print("Y: {:.1f}".format(y))
+        brain.screen.next_row()
+        brain.screen.print("H: {:.1f}".format(h))
+        wait(100, MSEC)
+
+display_thread = Thread(display_position_loop)
+```
+
+Run your routine manually (push the robot along the path) and watch the display. If the numbers match the field, your odometry is correctly calibrated.
+
+## Next Steps
+
+- **Pure Pursuit** — follow smooth curved paths through waypoints without stopping to turn between each one
+- **Motion Profiling** — optimize velocity profiles for maximum speed while maintaining control

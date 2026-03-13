@@ -1,0 +1,346 @@
+---
+title: "Pure Pursuit"
+description: "Follow smooth, curved paths through waypoints without stopping to turn — faster and more natural than point-to-point navigation."
+difficulty: "advanced"
+order: 2
+section: "advanced"
+readingTime: "22 min read"
+prerequisites:
+  - "Full Odometry"
+  - "PID Control"
+objectives:
+  - "Understand what pure pursuit is and when to use it"
+  - "Define paths as lists of waypoints"
+  - "Implement the lookahead point calculation"
+  - "Build a complete pure pursuit controller"
+  - "Tune lookahead distance for your robot"
+  - "Apply pure pursuit to a competition scoring path"
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+
+## The Problem With Stop-Turn-Drive
+
+In the odometry tutorial, `drive_to_point()` worked by:
+1. Stopping
+2. Turning to face the next point
+3. Driving forward
+4. Repeat
+
+This works, but watch a robot using this approach: it has a jerky, stop-start motion. Every waypoint transition involves a full stop and turn. In a 30-second autonomous window, this wastes 3-8 seconds on stopping and turning alone.
+
+**Pure pursuit** solves this by letting the robot follow a path of waypoints *without stopping*. The robot smoothly curves from one waypoint to the next, like a car following a road. It is faster, more elegant, and more reliable.
+
+## The Lookahead Concept
+
+Pure pursuit works by always aiming at a **lookahead point** — a point along the path that is exactly `lookahead_distance` ahead of the robot's current position.
+
+Imagine a dog on a leash following its owner. The dog does not look at its owner's feet (current position) or destination (final goal). It looks just ahead of the owner — close enough to track, far enough to follow smoothly. The lookahead point is where the owner currently is.
+
+As the robot moves, the lookahead point slides forward along the path. The robot continuously steers toward that lookahead point. The result: smooth, curved motion through the waypoints.
+
+## Path Definition
+
+A path is just a list of (x, y) waypoints:
+
+```python
+# A path from starting position to goal
+path = [
+    (0, 0),    # Start
+    (0, 12),   # Drive forward 12 inches
+    (8, 20),   # Curve right toward goal area
+    (12, 28),  # Approach goal
+    (12, 32),  # At goal
+]
+```
+
+More waypoints = smoother curves. Fewer waypoints = faster to define. For most VEX IQ routines, 4-8 waypoints per major movement is sufficient.
+
+## Finding the Lookahead Point
+
+The core algorithm: find the point on the path that is exactly `lookahead_dist` away from the robot.
+
+<CodeTabs blocksImage="/images/blocks/advanced/lookahead-calc.png" blocksAlt="Lookahead point calculation in VEXcode Blocks">
+```python
+from vex import *
+import math
+
+
+def find_lookahead_point(path, robot_x, robot_y, lookahead_dist, last_point_index):
+    """
+    Find the lookahead point on the path.
+    Starts searching from last_point_index for efficiency.
+    Returns (x, y, index) of the lookahead point.
+    """
+    lookahead_x = path[-1][0]  # Default to end of path
+    lookahead_y = path[-1][1]
+    found_index = len(path) - 1
+
+    # Search each path segment for intersection with lookahead circle
+    for i in range(last_point_index, len(path) - 1):
+        ax, ay = path[i]
+        bx, by = path[i + 1]
+
+        # Vector from A to B
+        dx = bx - ax
+        dy = by - ay
+        seg_len = math.sqrt(dx * dx + dy * dy)
+        if seg_len == 0:
+            continue
+
+        # Vector from A to robot
+        fx = robot_x - ax
+        fy = robot_y - ay
+
+        # Quadratic formula for circle-line intersection
+        a = dx * dx + dy * dy
+        b = 2 * (fx * dx + fy * dy)
+        c = fx * fx + fy * fy - lookahead_dist * lookahead_dist
+        discriminant = b * b - 4 * a * c
+
+        if discriminant < 0:
+            continue  # No intersection
+
+        discriminant = math.sqrt(discriminant)
+        t1 = (-b - discriminant) / (2 * a)
+        t2 = (-b + discriminant) / (2 * a)
+
+        # Pick the intersection point that is ahead on the path
+        for t in [t2, t1]:
+            if 0 <= t <= 1:
+                lookahead_x = ax + t * dx
+                lookahead_y = ay + t * dy
+                found_index = i
+                break
+
+    return lookahead_x, lookahead_y, found_index
+```
+</CodeTabs>
+
+## Computing Curvature
+
+Once you have the lookahead point, calculate how much to curve toward it. The curvature determines the differential power between left and right wheels.
+
+<CodeTabs blocksImage="/images/blocks/advanced/curvature-calc.png" blocksAlt="Curvature calculation in VEXcode Blocks">
+```python
+def compute_curvature(robot_x, robot_y, robot_heading_deg, lookahead_x, lookahead_y):
+    """
+    Compute the curvature needed to reach the lookahead point.
+    Positive curvature = turn left, negative = turn right.
+    Returns curvature (1/radius).
+    """
+    # Transform lookahead to robot-local coordinates
+    heading_rad = math.radians(robot_heading_deg)
+
+    # Rotation: robot-local coordinates
+    dx = lookahead_x - robot_x
+    dy = lookahead_y - robot_y
+
+    # Project onto robot frame
+    local_x = dx * math.cos(-heading_rad) - dy * math.sin(-heading_rad)
+    local_y = dx * math.sin(-heading_rad) + dy * math.cos(-heading_rad)
+
+    # Curvature = 2x / L^2 (L = lookahead distance)
+    L_sq = local_x * local_x + local_y * local_y
+    if L_sq < 1e-9:
+        return 0  # Already at lookahead point
+
+    curvature = 2 * local_x / L_sq
+    return curvature
+```
+</CodeTabs>
+
+## The Pure Pursuit Controller
+
+Now put it all together:
+
+<CodeTabs blocksImage="/images/blocks/advanced/pure-pursuit-controller.png" blocksAlt="Pure pursuit controller in VEXcode Blocks">
+```python
+TRACK_WIDTH_IN = 10.0  # Measure on your robot!
+
+
+def follow_path(path, lookahead_dist=8.0, base_speed=50, end_tolerance=1.5):
+    """
+    Follow a path using pure pursuit.
+    
+    path: list of (x, y) waypoints
+    lookahead_dist: how far ahead to look (inches). Tune this!
+    base_speed: base motor speed (0-100 percent)
+    end_tolerance: stop when within this many inches of path end
+    """
+    if len(path) < 2:
+        return
+
+    last_index = 0
+    path_end_x, path_end_y = path[-1]
+
+    while True:
+        # Get current robot position
+        robot_x, robot_y, robot_heading = odom.get_position()
+
+        # Check if we have reached the end of the path
+        dist_to_end = math.sqrt(
+            (path_end_x - robot_x) ** 2 + (path_end_y - robot_y) ** 2
+        )
+        if dist_to_end <= end_tolerance:
+            break
+
+        # Find lookahead point
+        lx, ly, last_index = find_lookahead_point(
+            path, robot_x, robot_y, lookahead_dist, last_index
+        )
+
+        # Compute curvature toward lookahead point
+        curvature = compute_curvature(robot_x, robot_y, robot_heading, lx, ly)
+
+        # Compute wheel speeds from curvature
+        # Positive curvature = turn left (right wheel faster)
+        left_speed = base_speed * (2 + curvature * TRACK_WIDTH_IN) / 2
+        right_speed = base_speed * (2 - curvature * TRACK_WIDTH_IN) / 2
+
+        # Clamp speeds
+        left_speed = max(-100, min(100, left_speed))
+        right_speed = max(-100, min(100, right_speed))
+
+        # Drive
+        left_motor.spin(FORWARD, left_speed, PERCENT)
+        right_motor.spin(FORWARD, right_speed, PERCENT)
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+```
+</CodeTabs>
+
+## Tuning Lookahead Distance
+
+The `lookahead_dist` parameter is the most important tuning value:
+
+**Too small (e.g., 2 inches):**
+- Robot tracks path very precisely
+- But oscillates on straight segments (chases the path like a cat chasing a laser)
+- Jerky behavior at waypoints
+
+**Too large (e.g., 20 inches):**
+- Robot takes very wide turns
+- May skip waypoints entirely on tight paths
+- "Cuts corners" — sometimes good, sometimes bad
+
+**Good starting range:** 6-12 inches for most VEX IQ robots
+
+**Rule of thumb:** Lookahead distance ≈ 1.5× the robot's turning radius
+
+### Speed-Based Lookahead
+
+Advanced teams vary lookahead based on speed: faster = larger lookahead for stability.
+
+```python
+def adaptive_lookahead(base_speed):
+    return 6 + base_speed * 0.08  # Range: ~6-14 inches at 0-100% speed
+```
+
+## Slowing Down at Path End
+
+A nice improvement: slow down as you approach the end of the path.
+
+```python
+def follow_path_with_decel(path, lookahead_dist=8.0, max_speed=60, min_speed=15):
+    path_end_x, path_end_y = path[-1]
+    last_index = 0
+
+    while True:
+        robot_x, robot_y, robot_heading = odom.get_position()
+        dist_to_end = odom.distance_to(path_end_x, path_end_y)
+
+        if dist_to_end <= 1.0:
+            break
+
+        # Decelerate within 10 inches of end
+        if dist_to_end < 10:
+            speed = max(min_speed, max_speed * (dist_to_end / 10))
+        else:
+            speed = max_speed
+
+        lx, ly, last_index = find_lookahead_point(path, robot_x, robot_y, lookahead_dist, last_index)
+        curvature = compute_curvature(robot_x, robot_y, robot_heading, lx, ly)
+
+        left_speed = speed * (2 + curvature * TRACK_WIDTH_IN) / 2
+        right_speed = speed * (2 - curvature * TRACK_WIDTH_IN) / 2
+
+        left_speed = max(-100, min(100, left_speed))
+        right_speed = max(-100, min(100, right_speed))
+
+        left_motor.spin(FORWARD, left_speed, PERCENT)
+        right_motor.spin(FORWARD, right_speed, PERCENT)
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+```
+
+## Competition Example: Mix n Match Scoring Path
+
+<CodeTabs blocksImage="/images/blocks/advanced/pure-pursuit-auto.png" blocksAlt="Pure pursuit competition autonomous in VEXcode Blocks">
+```python
+# Full setup
+inertial.calibrate()
+wait(2, SECONDS)
+odom.reset(x=0, y=0, heading=0)
+odom_thread = Thread(odom.run_loop)
+
+# Path 1: Curve from start to first pin, then to goal
+# Much faster than stop-turn-drive
+path_to_first_score = [
+    (0, 0),
+    (0, 10),
+    (4, 18),
+    (8, 24),
+    (8, 30),  # At goal
+]
+
+follow_path_with_decel(path_to_first_score, lookahead_dist=8, max_speed=55)
+# ... score action ...
+
+# Path 2: Return and collect second pin
+path_to_second_pin = [
+    (8, 30),
+    (4, 22),
+    (-4, 14),
+    (-8, 8),
+]
+
+follow_path_with_decel(path_to_second_pin, lookahead_dist=8, max_speed=55)
+# ... collect pin ...
+
+# Path 3: Score second stack
+path_to_second_goal = [
+    (-8, 8),
+    (-8, 20),
+    (-4, 28),
+    (0, 32),
+]
+
+follow_path_with_decel(path_to_second_goal, lookahead_dist=8, max_speed=55)
+# ... score ...
+```
+</CodeTabs>
+
+## When Pure Pursuit Vs. drive_to_point
+
+Use **pure pursuit** when:
+- The robot needs to curve around obstacles
+- You want smoother, faster transitions
+- The path involves multiple waypoints with natural curves
+- Speed matters (competition-level timing)
+
+Use **drive_to_point** when:
+- Simplicity is more important than speed
+- The path is essentially straight lines with turns
+- You are debugging and want predictable behavior
+- The robot needs to stop precisely at each point before deciding next action
+
+Most competition teams start with `drive_to_point` and graduate to pure pursuit once the basics are solid.
+
+## Next Steps
+
+- **Motion Profiling** — control acceleration and deceleration for smooth, consistent velocity profiles

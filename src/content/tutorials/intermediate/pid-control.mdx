@@ -1,6 +1,6 @@
 ---
 title: "PID Control"
-description: "Learn proportional-integral-derivative control to make your autonomous movements smooth and accurate."
+description: "Learn proportional-integral-derivative control to make your autonomous movements smooth, accurate, and repeatable."
 difficulty: "intermediate"
 order: 1
 section: "intermediate"
@@ -8,58 +8,373 @@ readingTime: "20 min read"
 prerequisites:
   - "Sensor Introduction"
 objectives:
-  - "Understand what PID stands for and why it matters"
-  - "Implement a basic proportional controller"
-  - "Add integral and derivative terms"
-  - "Tune PID constants for your robot"
+  - "Understand what PID stands for and why it matters in robotics"
+  - "Implement a proportional controller for driving and turning"
+  - "Add integral and derivative terms for precision"
+  - "Tune PID constants for your specific robot"
+  - "Build reusable pid_drive() and pid_turn() functions"
 ---
 
-## Coming Soon
+import CodeTabs from '../../../components/CodeTabs.astro';
 
-This tutorial is under development. Check back soon for a complete guide to PID control for VEX IQ autonomous programming.
+## Why Timing Is Not Enough
 
-In the meantime, here's a quick preview of what you'll learn:
+You have probably seen this before: you program your robot to drive forward for 1 second, and it works perfectly in practice. Then at the competition, you run it on the same field and the robot ends up 6 inches short. What happened?
 
-### What is PID?
+The field tiles had a slightly different texture. The battery was at 85% instead of 100%. One of the drive motors had a tiny bit more friction than yesterday.
 
-PID stands for **Proportional-Integral-Derivative**. It's a control algorithm that helps your robot move to a target position smoothly and accurately, instead of overshooting or oscillating.
+Timing-based autonomous code fails in competition because it makes one dangerous assumption: *your robot will always move at the same speed*. It never does.
 
-### Why PID matters
+Sensor-based control is the answer. Instead of saying "run for X seconds," you say "run until you have traveled X inches" — and you check an encoder to know when you are there. But that introduces a new problem: *how fast should you move as you approach the target?*
 
-Without PID, your robot might:
-- Overshoot its target and have to correct
-- Oscillate back and forth around the target
-- Never quite reach the exact position you want
+If you just stop when you hit the target, you overshoot. If you slow down too early, you waste time. **PID control solves this elegantly.**
 
-With PID, your robot will:
-- Slow down as it approaches the target
-- Correct for small errors automatically
-- Reach the target position quickly and accurately
+## What PID Stands For
 
-### Preview: A simple P controller
+PID stands for **Proportional, Integral, Derivative**. These are three mathematical terms that together calculate the right motor power at any moment. Each term looks at the *error* — the difference between where you are and where you want to be.
 
-```python
-def drive_to_distance(target_inches):
-    kP = 0.5  # Proportional constant — tune this!
-
-    while True:
-        # Calculate error (how far from target)
-        current = get_distance_traveled()
-        error = target_inches - current
-
-        # If we're close enough, stop
-        if abs(error) < 0.5:
-            drivetrain.stop()
-            break
-
-        # Calculate motor speed based on error
-        speed = kP * error
-
-        # Clamp speed between -100 and 100
-        speed = max(-100, min(100, speed))
-
-        drivetrain.drive_at(speed)
-        wait(20, MSEC)
+```
+error = target - current_value
 ```
 
-*Full tutorial coming soon!*
+If your target heading is 90° and your current heading is 75°, your error is 15°.
+
+The three terms each respond to error differently:
+
+- **P (Proportional):** Apply power proportional to the current error. Large error = large power. Small error = small power. Simple and effective for most situations.
+- **I (Integral):** Apply power proportional to the *accumulated* error over time. Fixes the problem where P alone never quite reaches the target.
+- **D (Derivative):** Apply power opposing the *rate of change* of error. Acts like a brake — prevents overshoot and oscillation.
+
+## Start With Just P
+
+Do not implement all three terms at once. Start with just proportional control, get it working, then add I and D if needed.
+
+Here is a complete proportional drive example:
+
+<CodeTabs blocksImage="/images/blocks/intermediate/p-drive.png" blocksAlt="Proportional drive control in VEXcode Blocks">
+```python
+from vex import *
+
+brain = Brain()
+left_motor = Motor(Ports.PORT1, False)
+right_motor = Motor(Ports.PORT6, True)
+inertial = Inertial(Ports.PORT3)
+
+# Calibrate inertial sensor before using it
+inertial.calibrate()
+wait(2, SECONDS)
+
+def p_drive(target_inches, kp=0.8):
+    """Drive forward a set distance using proportional control."""
+    # Reset motor encoders
+    left_motor.reset_position()
+    right_motor.reset_position()
+
+    # Convert inches to motor degrees
+    # 200mm wheel = 7.874 inch circumference
+    wheel_circumference = 7.874  # inches
+    target_degrees = (target_inches / wheel_circumference) * 360
+
+    while True:
+        # Get average position of both drive motors
+        left_pos = left_motor.position(DEGREES)
+        right_pos = right_motor.position(DEGREES)
+        current = (left_pos + right_pos) / 2
+
+        error = target_degrees - current
+
+        # Stop if close enough (within 5 degrees)
+        if abs(error) < 5:
+            break
+
+        # Proportional output
+        power = kp * error
+
+        # Clamp power between -100 and 100
+        power = max(-100, min(100, power))
+
+        # Spin motors
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(FORWARD, power, PERCENT)
+
+        wait(20, MSEC)
+
+    # Stop
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+
+# Drive 24 inches
+p_drive(24)
+```
+</CodeTabs>
+
+Try this on your robot. You will immediately notice the behavior: **the robot glides smoothly to a stop**, decelerating naturally as it approaches the target. This is the magic of proportional control.
+
+### Tuning kp
+
+The `kp` value controls how aggressively the robot responds to error:
+
+- **Too low (e.g., 0.1):** Robot moves slowly, may not reach target, takes forever
+- **Too high (e.g., 5.0):** Robot overshoots, oscillates back and forth
+- **Just right:** Smooth deceleration, stops at target without overshooting
+
+**Starting procedure:**
+1. Set `kp = 0.5`
+2. Run and watch the behavior
+3. If it oscillates: lower kp
+4. If it barely moves or undershoots: raise kp
+5. Typical working range: 0.3 to 1.5 for distance, 0.8 to 2.5 for turning
+
+## The Problem With P Alone: Steady-State Error
+
+Proportional control has a subtle flaw called *steady-state error*. Here is why it happens:
+
+As the robot approaches the target, the error shrinks. When error is very small, the proportional output is also very small. At some point, the motor output is so low that it cannot overcome static friction in the motors and gears. The robot stops *close* to the target but not *at* the target.
+
+You might notice your robot consistently stopping 0.5 inches short of 24 inches. That is steady-state error.
+
+## Adding I: The Integral Term
+
+The integral term accumulates error over time. Every loop iteration, you add the current error to a running total. If the robot is stuck near the target, error keeps accumulating, and eventually the integral term adds enough extra push to overcome friction.
+
+<CodeTabs blocksImage="/images/blocks/intermediate/pi-drive.png" blocksAlt="PI controller in VEXcode Blocks">
+```python
+def pi_drive(target_inches, kp=0.8, ki=0.002):
+    """Drive with proportional + integral control."""
+    left_motor.reset_position()
+    right_motor.reset_position()
+
+    wheel_circumference = 7.874
+    target_degrees = (target_inches / wheel_circumference) * 360
+
+    integral = 0
+    max_integral = 50  # Prevent integral windup
+
+    while True:
+        left_pos = left_motor.position(DEGREES)
+        right_pos = right_motor.position(DEGREES)
+        current = (left_pos + right_pos) / 2
+
+        error = target_degrees - current
+
+        if abs(error) < 3:
+            break
+
+        # Accumulate integral (but cap it)
+        integral += error
+        integral = max(-max_integral, min(max_integral, integral))
+
+        power = kp * error + ki * integral
+        power = max(-100, min(100, power))
+
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(FORWARD, power, PERCENT)
+
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+```
+</CodeTabs>
+
+### Integral Windup Warning
+
+Notice the `max_integral = 50` cap. Without it, if the robot is blocked or starts far from the target, the integral accumulates to a huge number. When the robot finally moves, it blasts past the target. This is called **integral windup** and it makes the robot behave erratically.
+
+Always cap your integral. A good starting cap is 30-100 depending on your kp and ki values.
+
+## Adding D: The Derivative Term
+
+The derivative term looks at *how fast* the error is changing. If error is shrinking quickly, the robot is approaching fast and needs to brake. The D term applies a counterforce proportional to the rate of change.
+
+<CodeTabs blocksImage="/images/blocks/intermediate/pid-full.png" blocksAlt="Full PID controller in VEXcode Blocks">
+```python
+def pid_drive(target_inches, kp=0.8, ki=0.002, kd=0.1):
+    """Full PID drive controller."""
+    left_motor.reset_position()
+    right_motor.reset_position()
+
+    wheel_circumference = 7.874
+    target_degrees = (target_inches / wheel_circumference) * 360
+
+    integral = 0
+    prev_error = 0
+    max_integral = 50
+
+    while True:
+        left_pos = left_motor.position(DEGREES)
+        right_pos = right_motor.position(DEGREES)
+        current = (left_pos + right_pos) / 2
+
+        error = target_degrees - current
+
+        if abs(error) < 3:
+            break
+
+        # Integral with windup protection
+        integral += error
+        integral = max(-max_integral, min(max_integral, integral))
+
+        # Derivative
+        derivative = error - prev_error
+        prev_error = error
+
+        # Full PID output
+        power = kp * error + ki * integral + kd * derivative
+        power = max(-100, min(100, power))
+
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(FORWARD, power, PERCENT)
+
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+```
+</CodeTabs>
+
+## Building a Reusable PID Class
+
+Instead of rewriting the PID math for every function, build a class:
+
+<CodeTabs blocksImage="/images/blocks/intermediate/pid-class.png" blocksAlt="PID class structure in VEXcode Blocks">
+```python
+from vex import *
+
+brain = Brain()
+left_motor = Motor(Ports.PORT1, False)
+right_motor = Motor(Ports.PORT6, True)
+inertial = Inertial(Ports.PORT3)
+
+class PIDController:
+    def __init__(self, kp, ki, kd, max_integral=50):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.max_integral = max_integral
+        self.integral = 0
+        self.prev_error = 0
+
+    def calculate(self, error):
+        self.integral += error
+        self.integral = max(-self.max_integral, min(self.max_integral, self.integral))
+        derivative = error - self.prev_error
+        self.prev_error = error
+        return self.kp * error + self.ki * self.integral + self.kd * derivative
+
+    def reset(self):
+        self.integral = 0
+        self.prev_error = 0
+
+
+# Create PID controllers for driving and turning
+drive_pid = PIDController(kp=0.8, ki=0.002, kd=0.1)
+turn_pid = PIDController(kp=1.5, ki=0.003, kd=0.2)
+
+
+def pid_drive(target_inches):
+    """Drive forward target_inches using PID."""
+    drive_pid.reset()
+    left_motor.reset_position()
+    right_motor.reset_position()
+
+    wheel_circumference = 7.874
+    target_degrees = (target_inches / wheel_circumference) * 360
+
+    while True:
+        current = (left_motor.position(DEGREES) + right_motor.position(DEGREES)) / 2
+        error = target_degrees - current
+
+        if abs(error) < 3:
+            break
+
+        power = drive_pid.calculate(error)
+        power = max(-100, min(100, power))
+
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(FORWARD, power, PERCENT)
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+
+
+def pid_turn(target_heading):
+    """Turn to an absolute heading (0-360) using PID."""
+    turn_pid.reset()
+
+    while True:
+        current_heading = inertial.heading()
+
+        # Calculate shortest path to target (handle 0/360 wrap)
+        error = target_heading - current_heading
+        if error > 180:
+            error -= 360
+        elif error < -180:
+            error += 360
+
+        if abs(error) < 1.5:
+            break
+
+        power = turn_pid.calculate(error)
+        power = max(-100, min(100, power))
+
+        # Turn: left motor forward, right motor backward (or vice versa)
+        left_motor.spin(FORWARD, power, PERCENT)
+        right_motor.spin(REVERSE, power, PERCENT)
+        wait(20, MSEC)
+
+    left_motor.stop(BRAKE)
+    right_motor.stop(BRAKE)
+
+
+# --- Autonomous Routine ---
+inertial.calibrate()
+wait(2, SECONDS)
+
+pid_drive(24)     # Drive 24 inches
+pid_turn(90)      # Turn to face 90 degrees
+pid_drive(12)     # Drive 12 more inches
+pid_turn(0)       # Turn back to 0 degrees
+```
+</CodeTabs>
+
+## Tuning Guide
+
+Tuning PID is part science, part art. Follow this order:
+
+### Step 1: Tune kp first
+Set ki=0, kd=0. Increase kp until the robot overshoots slightly when approaching the target.
+
+### Step 2: Add kd to reduce overshoot
+Increase kd gradually until the overshoot goes away. The robot should arrive smoothly.
+
+### Step 3: Add ki only if needed
+If the robot consistently stops slightly short of the target, add a small ki (start at 0.001). Increase slowly.
+
+### Typical Starting Values
+
+| Application | kp | ki | kd |
+|---|---|---|---|
+| Drive distance | 0.6-1.0 | 0.001-0.005 | 0.05-0.2 |
+| Turn to heading | 1.0-2.0 | 0.002-0.008 | 0.1-0.4 |
+
+## Common Mistakes
+
+**Mistake 1: Forgetting to calibrate the inertial sensor**
+The inertial sensor takes 2 seconds to calibrate. Always call `inertial.calibrate()` then `wait(2, SECONDS)` at the start of your program — before any movement.
+
+**Mistake 2: Not resetting encoders**
+If you run `pid_drive(24)` twice without resetting, the second call starts from where the first ended. Always reset motor positions before each move.
+
+**Mistake 3: Loop running too fast**
+The `wait(20, MSEC)` in the loop is important. Without it, the loop runs thousands of times per second, derivative values become huge, and control becomes unstable.
+
+**Mistake 4: Setting kp too high immediately**
+Start low and increase slowly. An unstable robot is hard to debug.
+
+## Next Steps
+
+With PID working, you are ready for:
+- **Gyro Turns** — using PID specifically for precise heading control
+- **Odometry Basics** — tracking your robot's position on the field
