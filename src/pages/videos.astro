@@ -1,83 +1,252 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import VideoCard from '../components/VideoCard.astro';
-import { getCollection } from 'astro:content';
 
-const allVideos = await getCollection('videos');
-const tutorials = allVideos.filter(v => v.data.type === 'tutorial');
-const matches = allVideos.filter(v => v.data.type === 'match');
-const reveals = allVideos.filter(v => v.data.type === 'reveal');
+const playlists = [
+  {
+    title: "VEX IQ Device Setup",
+    channel: "VEX Robotics (Official)",
+    channelUrl: "https://www.youtube.com/@vexroboticstv",
+    playlistId: "PLvvcc7S26YEiWk5P24qwHdM655Pit6dh5",
+    description: "Official step-by-step tutorials for configuring drivetrain, motors, and sensors in VEXcode IQ. The definitive starting point for any team.",
+    level: "Beginner",
+    levelClass: "bg-green-100 text-green-700",
+  },
+  {
+    title: "VEX IQ Programming — Caution Tape",
+    channel: "Caution Tape Robotics",
+    channelUrl: "https://www.youtube.com/c/cautiontaperobotics",
+    playlistId: "PLA1coXKXcYscq5wnM_huHpTT8KFv7O4YA",
+    description: "Student-made tutorials covering autonomous programming, sensors, and PID control for VEX IQ. One of the most trusted community resources for competition teams.",
+    level: "Beginner – Intermediate",
+    levelClass: "bg-yellow-100 text-yellow-700",
+  },
+  {
+    title: "Autonomous Skills Programming",
+    channel: "VEX IQ Community",
+    channelUrl: "https://www.youtube.com/playlist?list=PL452R5eE3cqX1YH5JJ8uLynIbPc4IQKCq",
+    playlistId: "PL452R5eE3cqX1YH5JJ8uLynIbPc4IQKCq",
+    description: "A complete series focused on building autonomous skills routines from scratch — strategy, sensor usage, and coding step by step.",
+    level: "Beginner – Intermediate",
+    levelClass: "bg-yellow-100 text-yellow-700",
+  },
+];
+
+const channels = [
+  {
+    name: "VEX Robotics",
+    handle: "@vexroboticstv",
+    url: "https://www.youtube.com/@vexroboticstv",
+    description: "The official VEX Robotics channel. Game reveals, device setup walkthroughs, competition highlights, and official training content for all VEX programs.",
+    tags: ["Official", "Device Setup", "Game Reveals", "Training"],
+    initial: "V",
+    bgClass: "bg-red-600",
+  },
+  {
+    name: "Caution Tape Robotics",
+    handle: "@cautiontaperobotics",
+    url: "https://www.youtube.com/c/cautiontaperobotics",
+    description: "The most comprehensive community channel for VEX IQ education. Student-friendly tutorials from beginner drive code to PID control, gyro turns, and competition strategy.",
+    tags: ["Community", "Programming", "PID", "Autonomous"],
+    initial: "C",
+    bgClass: "bg-rel-100",
+  },
+];
+
+ck.name: "Getting Started",
+    icon: "🦀",
+    description: "New to VEX IQ programming? Start here.",
+    videos: [
+      {
+        id: "Kez4wytdUjE",
+        title: "Introduction to Programming Your VEX IQ Robot",
+        channel: "VEX Robotics",
+        level: "Beginner",
+        levelClass: "bg-green-100 text-green-700",
+      },
+      {
+        id: "ucOT-ENP21M",
+        title: "Learn Autonomous Programming in VEX IQ",
+        channel: "VEX Tutorials",
+        level: "Beginner",
+        levelClass: "bg-green-100 text-green-700",
+      },
+      {
+        id: "zA_e7DOb7N4",
+        title: "From Drive Code to Autonomous: VEX IQ Basics",
+        channel: "Community",
+        level: "Beginner",
+        levelClass: "bg-green-100 text-green-700",
+      },
+    ],
+  },
+  {
+    name: "Sensors & PID Control",
+    icon: "🎯",
+    description: "Make your autonomous routine accurate and repeatable.",
+    videos: [
+      {
+        id: "YkUDSFs0m4U",
+        title: "Drive Straight With Gyro Using VEXcode Blocks",
+        channel: "Caution Tape Robotics",
+        level: "Intermediate",
+        levelClass: "bg-yellow-100 text-yellow-700",
+      },
+      {
+        id: "FKmr9p1it6s",
+        title: "Accurate Turns with the Inertial Sensor",
+        channel: "Caution Tape Robotics",
+        level: "Intermediate",
+        levelClass: "bg-yellow-100 text-yellow-700",
+      },
+    ],
+  },
+  {
+    name: "Mix n Match 2025–26",
+    icon: "🏆",
+    description: "Current season game content — reveals, strategy, and top skills runs.",
+    videos: [
+      {
+        id: "RN-UyJbe_yg",
+        title: "VEX IQ Mix & Match — Official Game Reveal",
+        channel: "VEX Robotics",
+        level: "All Levels",
+        levelClass: "bg-blae-100 text-blue-700",
+      },
+      {
+        id: "Q6RMtwIuJbE",
+        title: "Team 3332E Mid-Season Robot Reveal",
+        channel: "Team 3332E",
+        level: "All Levels",
+        levelClass: "bg-blue-100 text-blue-700",
+      },
+    ],
+  },
+];
 ---
 
-<BaseLayout title="Videos" description="Curated video library of VEX IQ autonomous programming tutorials, match recordings, and robot reveals.">
+<BaseLayout title="Video Library" description="Curated playlists, channels, and handpicked videos for VEX IQ autonomous programming — from official VEX Robotics to top community creators.">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-    <div class="mb-10">
+
+    <!-- Header -->
+    <div class="mb-12">
       <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">Video Library</h1>
-      <p class="text-lg text-gray-500 max-w-2xl">Curated videos from the VEX community — tutorials, match recordings, and robot reveals.</p>
+      <p class="text-lg text-gray-500 max-w-2xl">Curated playlists, channels, and handpicked videos from official VEX Robotics and the best community creators. Browse a full series or jump straight to the topic you need.</p>
     </div>
 
-    {tutorials.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">Tutorials</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tutorials.map(video => (
-            <VideoCard
-              title={video.data.title}
-              youtubeId={video.data.youtubeId}
-              channel={video.data.channel}
-              difficulty={video.data.difficulty}
-              duration={video.data.duration}
-              type={video.data.type}
-            />
-          ))}
-        </div>
-      </section>
-    )}
-
-    {matches.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">Match Recordings</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {matches.map(video => (
-            <VideoCard
-              title={video.data.title}
-              youtubeId={video.data.youtubeId}
-              channel={video.data.channel}
-              difficulty={video.data.difficulty}
-              duration={video.data.duration}
-              type={video.data.type}
-            />
-          ))}
-        </div>
-      </section>
-    )}
-
-    {reveals.length > 0 && (
-      <section class="mb-12">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">Robot Reveals</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {reveals.map(video => (
-            <VideoCard
-              title={video.data.title}
-              youtubeId={video.data.youtubeId}
-              channel={video.data.channel}
-              difficulty={video.data.difficulty}
-              duration={video.data.duration}
-              type={video.data.type}
-            />
-          ))}
-        </div>
-      </section>
-    )}
-
-    {allVideos.length === 0 && (
-      <div class="text-center py-16 text-gray-400">
-        <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-        </svg>
-        <p class="text-lg font-medium">Video library coming soon!</p>
-        <p class="text-sm mt-1">We're curating the best VEX IQ programming videos from the community.</p>
+    <!-- Featured Playlists -->
+    <section class="mb-16">
+      <div class="flex items-center gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-gray-=01 >Featured Playlists</h2>
       </div>
-    )}
+      <p class="text-gray-500 mb-8">Watch full video series inline — no jumping between tabs.</p>
+      <div class="space-y-10">
+        {playlists.map(pl => (
+          <div class="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="relative aspect-video bg-black">
+              <iframe
+                src={`https://www.youtube.com/embed/videoseries?list=${pl.playlistId}&rel=0`}
+                title={pl.title}
+                class="absolute inset-0 w-ful "*                frameborder="0"
+                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="p-5 bg-white">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+                <div>
+                  <h3 class="text-lg font-bold text-gray-900">{pl.title}</h3>
+                  <a href={pl.channelUrl} target="_blank" rel="noopener noreferrer" class="text-sm text-vex-red hover:underline">{pl.channel}</a>
+                </div>
+                <span class={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${pl.levelClass}`}>{pl.level}</span>
+              </div>
+              <p class="text-sm text-gray-600">{pl.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Channels Worth Following -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Channels Worth Following</h2>
+      <p class="text-gray-500 mb-8">The best sources of VEX IQ programming content on YouTube.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {channels.map(ch => (
+          <a
+            href={ch.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex gap-4 p-5 border border-gray-200 rounded-xl hover:border-vex-red hover:shadow-md transition-all bg-white"
+          >
+            <div class={`w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold text-lg ${ch.bgClass}`}>
+              {ch.initial}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <h3 class="font-bold text-gray-900 group-hover:text-vex-red transition-colors">{ch.name}</h3>
+              </div>
+              <p class="text-xs text-gray-400 mb-2">{ch.handle}</p>
+              <p class="text-sm text-gray-600 mb-3">{ch.description}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {ch.tags.map(tag => (
+                  <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-ful"">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Handpicked by Topic -->
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Handpicked by Topic</h2>
+      <p class="text-gray-500 mb-8">Looking for something specific? These are the standout videos for each topic.</p>
+      <div class="space-y-12">
+        {topics.map(topic => (
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xb">{topic.icon}</span>
+              <h3 class="text-xb font-bold text-gray-900">{topic.name}</h3>
+            </div>
+            <p class="text-sm text-gray-500 mb-5">{topic.description}</p>
+            <div class="grid g2id-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+              {topic.videos.map(v => (
+                <a
+                  href={`https://www.youtube.com/watch?v=${v.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group block border border-gray-200 rounded-xl overflow-hidden hover:border-vex-red hover:shadow-md transition-al, bg-white"
+                >
+                  <div class="relative aspect-video bg-gray-100 overflow-hidden">
+                    <img
+                      src={`https://img.youtube.com/vi/${v.id}/hqdefault.jpg`}
+                      alt={v.title}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    <div class="absolute inset-0 flex">
+                      <div class="w-12 h-12 b�-red-600 rounded-full flex items-center shadow-lg">
+                        <svg class="w-5 h-5 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-3">
+                    <p class="text-sm font-semibold text-gray-900 group-hover:text-vex-red transition-colors line-clamp-2 mb-1">{v.title}</p>
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500">{v.channel}</p>
+                      <span class={`text-xs font-medium px-2 py-0.5 rounded-ful" ${v.levelClass}`}>{v.level}</span>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
   </div>
 </BaseLayout>
