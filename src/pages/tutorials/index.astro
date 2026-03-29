@@ -17,9 +17,6 @@ const intermediate = allTutorials
   .filter(t => t.data.difficulty === 'intermediate' && !t.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
 
-const advanced = allTutorials
-  .filter(t => t.data.difficulty === 'advanced' && !t.data.draft)
-  .sort((a, b) => a.data.order - b.data.order);
 ---
 
 <SectionLayout title="Tutorials" description="Learn VEX IQ autonomous programming step by step, from basic drivetrain control to advanced path planning.">
@@ -57,26 +54,6 @@ const advanced = allTutorials
           description={tutorial.data.description}
           href={`/tutorials/intermediate/${stripPrefix(tutorial.id)}/`}
           difficulty="intermediate"
-          readingTime={tutorial.data.readingTime}
-        />
-      ))}
-    </div>
-  </section>
-
-  <!-- Advanced -->
-  <section id="advanced" class="mb-12">
-    <h2 class="text-xl font-bold text-gray-900 mb-1 flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-      Advanced
-    </h2>
-    <p class="text-sm text-gray-500 mb-4">Master competition-level autonomous programming.</p>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {advanced.map(tutorial => (
-        <TutorialCard
-          title={tutorial.data.title}
-          description={tutorial.data.description}
-          href={`/tutorials/advanced/${stripPrefix(tutorial.id)}/`}
-          difficulty="advanced"
           readingTime={tutorial.data.readingTime}
         />
       ))}

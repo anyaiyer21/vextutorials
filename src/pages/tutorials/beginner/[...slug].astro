@@ -20,7 +20,7 @@ const { Content, headings } = await render(entry);
 
 const allBeginner = (await getCollection('tutorials', ({ data }) => data.difficulty === 'beginner'))
   .sort((a, b) => a.data.order - b.data.order);
-const allIntermediate = (await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate'))
+const allIntermediate = (await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate' && !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 
 const currentIndex = allBeginner.findIndex(e => e.id === entry.id);

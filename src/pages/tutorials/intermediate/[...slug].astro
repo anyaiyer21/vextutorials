@@ -22,8 +22,6 @@ const allBeginner = (await getCollection('tutorials', ({ data }) => data.difficu
   .sort((a, b) => a.data.order - b.data.order);
 const allIntermediate = (await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate' && !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
-const allAdvanced = (await getCollection('tutorials', ({ data }) => data.difficulty === 'advanced'))
-  .sort((a, b) => a.data.order - b.data.order);
 
 const currentIndex = allIntermediate.findIndex(e => e.id === entry.id);
 
@@ -42,13 +40,6 @@ const sidebarSections = [
       href: `/tutorials/intermediate/${stripPrefix(e.id)}/`,
     })),
   },
-  {
-    title: 'Advanced',
-    items: allAdvanced.map(e => ({
-      label: e.data.title,
-      href: `/tutorials/advanced/${stripPrefix(e.id)}/`,
-    })),
-  },
 ];
 
 const prevPage = currentIndex > 0
@@ -59,9 +50,7 @@ const prevPage = currentIndex > 0
 
 const nextPage = currentIndex < allIntermediate.length - 1
   ? { label: allIntermediate[currentIndex + 1].data.title, href: `/tutorials/intermediate/${stripPrefix(allIntermediate[currentIndex + 1].id)}/` }
-  : allAdvanced.length > 0
-    ? { label: allAdvanced[0].data.title, href: `/tutorials/advanced/${stripPrefix(allAdvanced[0].id)}/` }
-    : undefined;
+  : undefined;
 ---
 
 <TutorialLayout
