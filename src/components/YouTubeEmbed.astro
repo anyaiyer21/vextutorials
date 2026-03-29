@@ -2,13 +2,17 @@
 interface Props {
   id: string;
   title: string;
+  start?: number; // start time in seconds
 }
 
-const { id, title } = Astro.props;
+const { id, title, start } = Astro.props;
 const thumbnailUrl = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+const embedSrc = start
+  ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&start=${start}`
+  : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
 ---
 
-<div class="youtube-embed relative aspect-video bg-gray-900 rounded-lg overflow-hidden my-6 cursor-pointer group" data-youtube-id={id}>
+<div class="youtube-embed relative aspect-video bg-gray-900 rounded-lg overflow-hidden my-6 cursor-pointer group" data-youtube-id={id} data-embed-src={embedSrc}>
   <img
     src={thumbnailUrl}
     alt={`Video thumbnail: ${title}`}
@@ -30,9 +34,9 @@ const thumbnailUrl = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
 <script>
   document.querySelectorAll('.youtube-embed').forEach(container => {
     container.addEventListener('click', () => {
-      const id = (container as HTMLElement).dataset.youtubeId;
+      const embedSrc = (container as HTMLElement).dataset.embedSrc || '';
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+      iframe.src = embedSrc;
       iframe.title = container.querySelector('p')?.textContent || '';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       iframe.allowFullscreen = true;
