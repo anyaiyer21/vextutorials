@@ -10,15 +10,15 @@ function stripPrefix(id: string) {
 const allTutorials = await getCollection('tutorials');
 
 const beginner = allTutorials
-  .filter(t => t.data.difficulty === 'beginner')
+  .filter(t => t.data.difficulty === 'beginner' && !t.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
 
 const intermediate = allTutorials
-  .filter(t => t.data.difficulty === 'intermediate')
+  .filter(t => t.data.difficulty === 'intermediate' && !t.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
 
 const advanced = allTutorials
-  .filter(t => t.data.difficulty === 'advanced')
+  .filter(t => t.data.difficulty === 'advanced' && !t.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
 ---
 

@@ -8,13 +8,11 @@ readingTime: "12 min read"
 prerequisites:
   - "Sensor Introduction"
   - "Gyro Turns"
-  - "Odometry Basics"
 objectives:
   - "Understand why alignment resets are critical in competition"
   - "Implement wall alignment for position and heading correction"
   - "Use bumper sensors for precise stopping"
   - "Combine corner alignment to fix both X and Y position"
-  - "Integrate alignment with odometry position resets"
 ---
 
 import CodeTabs from '../../../components/CodeTabs.astro';
@@ -259,5 +257,4 @@ drive_to_point(12, 24)    # Navigate to second stack from known position
 
 ## Next Steps
 
-- **Full Odometry** — more accurate arc-based position tracking
 - **Pure Pursuit** — smooth curved paths between waypoints

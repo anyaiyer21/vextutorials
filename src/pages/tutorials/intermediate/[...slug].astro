@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const strip = (id: string) => id.includes('/') ? id.split('/').slice(1).join('/') : id;
-  const entries = await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate');
+  const entries = await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate' && !data.draft);
   return entries.map(entry => ({
     params: { slug: strip(entry.id) },
     props: { entry },
@@ -20,7 +20,7 @@ const { Content, headings } = await render(entry);
 
 const allBeginner = (await getCollection('tutorials', ({ data }) => data.difficulty === 'beginner'))
   .sort((a, b) => a.data.order - b.data.order);
-const allIntermediate = (await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate'))
+const allIntermediate = (await getCollection('tutorials', ({ data }) => data.difficulty === 'intermediate' && !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 const allAdvanced = (await getCollection('tutorials', ({ data }) => data.difficulty === 'advanced'))
   .sort((a, b) => a.data.order - b.data.order);

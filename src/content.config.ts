@@ -12,6 +12,7 @@ const tutorials = defineCollection({
     readingTime: z.string().optional(),
     prerequisites: z.array(z.string()).optional(),
     objectives: z.array(z.string()).optional(),
+    draft: z.boolean().optional(),
   }),
 });
 
@@ -23,6 +24,7 @@ const gettingStarted = defineCollection({
     order: z.number(),
     readingTime: z.string().optional(),
     objectives: z.array(z.string()).optional(),
+    draft: z.boolean().optional(),
   }),
 });
 
@@ -34,6 +36,7 @@ const mixNMatch = defineCollection({
     order: z.number(),
     readingTime: z.string().optional(),
     objectives: z.array(z.string()).optional(),
+    draft: z.boolean().optional(),
   }),
 });
 
