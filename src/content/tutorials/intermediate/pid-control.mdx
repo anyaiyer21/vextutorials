@@ -44,6 +44,14 @@ error = target - current_value
 
 If your target heading is 90° and your current heading is 75°, your error is 15°.
 
+### Visual Explanation
+
+If the math feels abstract, this 9-minute video by MATLAB makes it click. It is one of the clearest visual introductions to PID you will find anywhere:
+
+<YoutubeEmbed id="wkfEZmsQqiA" title="What Is PID Control? — MATLAB / Brian Douglas" />
+
+For hands-on learning, try adjusting P, I, and D values yourself in this **[interactive PID simulator](https://www.luisllamas.es/en/pid-controller-simulator/)** — you can see exactly how each term affects the system response in real time.
+
 The three terms each respond to error differently:
 
 - **P (Proportional):** Apply power proportional to the current error. Large error = large power. Small error = small power. Simple and effective for most situations.
@@ -70,45 +78,74 @@ inertial.calibrate()
 wait(2, SECONDS)
 
 def p_drive(target_inches, kp=0.8):
-    """Drive forward a set distance using proportional control."""
-    # Reset motor encoders
+    """
+    Drive forward using PROPORTIONAL (P) control.
+
+    Core idea: motor power = kp x (distance remaining)
+    - Far from target  -> big error  -> full speed ahead
+    - Close to target  -> small error -> robot naturally slows down
+    - At target        -> zero error  -> motors get zero power, stop
+
+    Think of kp as a volume knob: higher = louder (more aggressive).
+    """
+    # ── SETUP ─────────────────────────────────────────────────────────
+    # Zero out the motor encoders so we measure from THIS starting point
     left_motor.reset_position()
     right_motor.reset_position()
 
-    # Convert inches to motor degrees
-    # 200mm wheel = 7.874 inch circumference
-    wheel_circumference = 7.874  # inches
+    # Convert the target distance from inches into motor shaft degrees.
+    # One full wheel rotation moves the robot exactly one wheel circumference.
+    # Standard VEX IQ 200mm wheel: circumference = pi x 63.7mm ≈ 7.874 inches
+    wheel_circumference = 7.874  # inches per full wheel rotation
     target_degrees = (target_inches / wheel_circumference) * 360
+    # Example: drive 24 inches -> target = (24 / 7.874) * 360 = 1097 degrees
 
+    # ── CONTROL LOOP ──────────────────────────────────────────────────
+    # This loop runs ~50 times per second (every 20ms)
     while True:
-        # Get average position of both drive motors
-        left_pos = left_motor.position(DEGREES)
+        # Read where each drive motor currently is (in degrees rotated)
+        left_pos  = left_motor.position(DEGREES)
         right_pos = right_motor.position(DEGREES)
+
+        # Average both sides - this is how far the whole robot has traveled
+        # (averaging handles tiny differences between left and right wheels)
         current = (left_pos + right_pos) / 2
 
+        # ERROR = how far we still need to travel
+        # Positive error  -> haven't reached target yet, keep going
+        # Negative error  -> overshot! robot needs to back up slightly
         error = target_degrees - current
 
-        # Stop if close enough (within 5 degrees)
+        # ── STOPPING CONDITION ────────────────────────────────────────
+        # Within 5 degrees (~0.1 inch) is good enough - stop the loop
+        # Trying to be perfectly exact wastes time and causes jitter
         if abs(error) < 5:
             break
 
-        # Proportional output
+        # ── THE P TERM ────────────────────────────────────────────────
+        # Motor power is directly proportional to remaining distance.
+        # kp is the tuning constant (start around 0.5-1.0 and adjust)
         power = kp * error
+        # Example: error = 200 degrees, kp = 0.8 -> power = 160% (clamped to 100)
+        # Example: error = 30 degrees,  kp = 0.8 -> power = 24%  (slow approach)
 
-        # Clamp power between -100 and 100
+        # Safety clamp: motors only accept -100 to 100 percent
+        # Without this, large initial errors would try to run motors at 1000%!
         power = max(-100, min(100, power))
 
-        # Spin motors
+        # Command both drive motors with the same power
         left_motor.spin(FORWARD, power, PERCENT)
         right_motor.spin(FORWARD, power, PERCENT)
 
+        # Wait 20ms before the next check (50 updates/second is plenty)
         wait(20, MSEC)
 
-    # Stop
+    # ── STOP ──────────────────────────────────────────────────────────
+    # BRAKE mode actively holds position (better than COAST which drifts)
     left_motor.stop(BRAKE)
     right_motor.stop(BRAKE)
 
-# Drive 24 inches
+# Drive exactly 24 inches
 p_drive(24)
 ```
 </CodeTabs>
@@ -145,36 +182,66 @@ The integral term accumulates error over time. Every loop iteration, you add the
 <CodeTabs>
 ```python
 def pi_drive(target_inches, kp=0.8, ki=0.002):
-    """Drive with proportional + integral control."""
+    """
+    Drive with PROPORTIONAL + INTEGRAL (PI) control.
+
+    Problem P alone has: "steady-state error"
+    Near the target, error is tiny -> P output is tiny -> too weak
+    to overcome friction -> robot stops slightly short. Every time.
+
+    The fix - Integral term:
+    Each loop, we ADD the current error to a running total (integral).
+    The longer the robot sits close-but-not-quite-there, the bigger
+    the integral grows, providing an ever-increasing extra push until
+    friction is overcome and the robot finally hits the target exactly.
+
+    Analogy: Imagine pushing a heavy box. P is your initial shove.
+    I is the extra effort you keep adding when the box barely moves.
+    """
     left_motor.reset_position()
     right_motor.reset_position()
 
     wheel_circumference = 7.874
     target_degrees = (target_inches / wheel_circumference) * 360
 
+    # ── INTEGRAL STATE ────────────────────────────────────────────────
+    # This variable ACCUMULATES error across every loop iteration
     integral = 0
-    max_integral = 50  # Prevent integral windup
+    # Hard cap to prevent "integral windup" (explained below!)
+    max_integral = 50
 
     while True:
-        left_pos = left_motor.position(DEGREES)
+        left_pos  = left_motor.position(DEGREES)
         right_pos = right_motor.position(DEGREES)
-        current = (left_pos + right_pos) / 2
+        current   = (left_pos + right_pos) / 2
+        error     = target_degrees - current
 
-        error = target_degrees - current
-
+        # Tighter threshold than P-only (3 degrees vs 5) because
+        # the I term gives us the extra push to get really close
         if abs(error) < 3:
             break
 
-        # Accumulate integral (but cap it)
+        # ── THE I TERM ────────────────────────────────────────────────
+        # Add this loop's error to the running total
+        # Think: "total un-corrected error accumulated so far"
         integral += error
+
+        # ⚠ INTEGRAL WINDUP PROTECTION (this is critical!)
+        # Without a cap: if the robot is blocked for 5 seconds,
+        # integral grows to thousands. When it finally moves, the
+        # huge I term rockets the robot way past the target.
+        # Clamping to +-50 keeps the integral's influence safe.
         integral = max(-max_integral, min(max_integral, integral))
 
-        power = kp * error + ki * integral
+        # ── COMBINED P + I OUTPUT ─────────────────────────────────────
+        # P term: fast response to current position error
+        # I term: slow correction for accumulated past error
+        # Together: precise AND fast
+        power = (kp * error) + (ki * integral)
         power = max(-100, min(100, power))
 
         left_motor.spin(FORWARD, power, PERCENT)
         right_motor.spin(FORWARD, power, PERCENT)
-
         wait(20, MSEC)
 
     left_motor.stop(BRAKE)
@@ -195,42 +262,67 @@ The derivative term looks at *how fast* the error is changing. If error is shrin
 <CodeTabs>
 ```python
 def pid_drive(target_inches, kp=0.8, ki=0.002, kd=0.1):
-    """Full PID drive controller."""
+    """
+    Full PID (Proportional + Integral + Derivative) drive controller.
+
+    Problem PI can still have: overshoot on fast approaches.
+    PI doesn't "know" how fast the robot is moving. If the robot
+    is flying toward the target at high speed, PI only sees the
+    current error shrinking - it doesn't apply any braking force.
+    Result: the robot shoots past the target.
+
+    The fix - Derivative term:
+    D measures HOW FAST the error is changing each loop.
+    If error is dropping quickly (robot approaching fast),
+    D applies a counterforce - like a brake pedal.
+    Result: smooth, damped approach with no overshoot.
+
+    Car analogy:
+      P = press gas harder when farther from your exit
+      I = add a little extra gas when you've been barely creeping
+      D = ease off the gas when you see the exit coming up fast
+    """
     left_motor.reset_position()
     right_motor.reset_position()
 
     wheel_circumference = 7.874
     target_degrees = (target_inches / wheel_circumference) * 360
 
-    integral = 0
-    prev_error = 0
+    integral  = 0
+    prev_error = 0   # We need last loop's error to calculate rate of change
     max_integral = 50
 
     while True:
-        left_pos = left_motor.position(DEGREES)
+        left_pos  = left_motor.position(DEGREES)
         right_pos = right_motor.position(DEGREES)
-        current = (left_pos + right_pos) / 2
-
-        error = target_degrees - current
+        current   = (left_pos + right_pos) / 2
+        error     = target_degrees - current
 
         if abs(error) < 3:
             break
 
-        # Integral with windup protection
+        # ── I TERM: Accumulated past error (fixes steady-state) ───────
         integral += error
-        integral = max(-max_integral, min(max_integral, integral))
+        integral  = max(-max_integral, min(max_integral, integral))
 
-        # Derivative
+        # ── D TERM: Rate of change of error (prevents overshoot) ──────
+        # derivative = how much error changed since last loop
+        # Negative derivative = error is shrinking = robot is approaching
+        # The larger the negative value, the faster the approach
+        # kd * derivative will subtract from power -> automatic braking!
         derivative = error - prev_error
-        prev_error = error
+        prev_error = error  # Save for next loop's calculation
 
-        # Full PID output
-        power = kp * error + ki * integral + kd * derivative
+        # ── FULL PID OUTPUT ───────────────────────────────────────────
+        # Each term plays a role:
+        #   kp * error       -> fix current position error (fast)
+        #   ki * integral    -> eliminate steady-state error (slow, persistent)
+        #   kd * derivative  -> dampen rapid changes (smooth approach)
+        power = (kp * error) + (ki * integral) + (kd * derivative)
         power = max(-100, min(100, power))
 
         left_motor.spin(FORWARD, power, PERCENT)
         right_motor.spin(FORWARD, power, PERCENT)
-
         wait(20, MSEC)
 
     left_motor.stop(BRAKE)
