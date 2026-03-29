@@ -3,26 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const playlists = [
   {
-    title: "VEX IQ Device Setup",
-    channel: "VEX Robotics (Official)",
-    channelUrl: "https://www.youtube.com/@vexroboticstv",
-    playlistId: "PLvvcc7S26YEiWk5P24qwHdM655Pit6dh5",
-    description: "Official step-by-step tutorials for configuring drivetrain, motors, and sensors in VEXcode IQ. The definitive starting point for any team.",
-    level: "Beginner",
-    levelClass: "bg-green-100 text-green-700",
-  },
-  {
-    title: "VEX IQ Programming — Caution Tape",
-    channel: "Caution Tape Robotics",
-    channelUrl: "https://www.youtube.com/c/cautiontaperobotics",
-    playlistId: "PLA1coXKXcYscq5wnM_huHpTT8KFv7O4YA",
-    description: "Student-made tutorials covering autonomous programming, sensors, and PID control for VEX IQ. One of the most trusted community resources for competition teams.",
-    level: "Beginner – Intermediate",
-    levelClass: "bg-yellow-100 text-yellow-700",
-  },
-  {
     title: "Autonomous Skills Programming",
-    channel: "VEX IQ Community",
+    channel: "Matthew Chou",
     channelUrl: "https://www.youtube.com/playlist?list=PL452R5eE3cqX1YH5JJ8uLynIbPc4IQKCq",
     playlistId: "PL452R5eE3cqX1YH5JJ8uLynIbPc4IQKCq",
     description: "A complete series focused on building autonomous skills routines from scratch — strategy, sensor usage, and coding step by step.",
@@ -34,51 +16,16 @@ const playlists = [
 const channels = [
   {
     name: "VEX Robotics",
-    handle: "@vexroboticstv",
-    url: "https://www.youtube.com/@vexroboticstv",
-    description: "The official VEX Robotics channel. Game reveals, device setup walkthroughs, competition highlights, and official training content for all VEX programs.",
-    tags: ["Official", "Device Setup", "Game Reveals", "Training"],
-    initial: "V",
-    bgClass: "bg-red-600",
-  },
-  {
-    name: "Caution Tape Robotics",
-    handle: "@cautiontaperobotics",
-    url: "https://www.youtube.com/c/cautiontaperobotics",
+    handle: "@vexrobotics",
+    url: "https://www.youtube.com/@vexrobotics",
     description: "The most comprehensive community channel for VEX IQ education. Student-friendly tutorials from beginner drive code to PID control, gyro turns, and competition strategy.",
     tags: ["Community", "Programming", "PID", "Autonomous"],
     initial: "C",
-    bgClass: "bg-rel-100",
+    bgClass: "bg-red-100",
   },
 ];
 
-ck.name: "Getting Started",
-    icon: "🦀",
-    description: "New to VEX IQ programming? Start here.",
-    videos: [
-      {
-        id: "Kez4wytdUjE",
-        title: "Introduction to Programming Your VEX IQ Robot",
-        channel: "VEX Robotics",
-        level: "Beginner",
-        levelClass: "bg-green-100 text-green-700",
-      },
-      {
-        id: "ucOT-ENP21M",
-        title: "Learn Autonomous Programming in VEX IQ",
-        channel: "VEX Tutorials",
-        level: "Beginner",
-        levelClass: "bg-green-100 text-green-700",
-      },
-      {
-        id: "zA_e7DOb7N4",
-        title: "From Drive Code to Autonomous: VEX IQ Basics",
-        channel: "Community",
-        level: "Beginner",
-        levelClass: "bg-green-100 text-green-700",
-      },
-    ],
-  },
+const topics = [
   {
     name: "Sensors & PID Control",
     icon: "🎯",
@@ -101,7 +48,7 @@ ck.name: "Getting Started",
     ],
   },
   {
-    name: "Mix n Match 2025–26",
+    name: "Mix n Match 2025\u201326",
     icon: "🏆",
     description: "Current season game content — reveals, strategy, and top skills runs.",
     videos: [
@@ -109,13 +56,6 @@ ck.name: "Getting Started",
         id: "RN-UyJbe_yg",
         title: "VEX IQ Mix & Match — Official Game Reveal",
         channel: "VEX Robotics",
-        level: "All Levels",
-        levelClass: "bg-blae-100 text-blue-700",
-      },
-      {
-        id: "Q6RMtwIuJbE",
-        title: "Team 3332E Mid-Season Robot Reveal",
-        channel: "Team 3332E",
         level: "All Levels",
         levelClass: "bg-blue-100 text-blue-700",
       },
@@ -135,20 +75,20 @@ ck.name: "Getting Started",
 
     <!-- Featured Playlists -->
     <section class="mb-16">
-      <div class="flex items-center gap-3 mb-2">
-        <h2 class="text-2xl font-bold text-gray-=01 >Featured Playlists</h2>
-      </div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Featured Playlists</h2>
       <p class="text-gray-500 mb-8">Watch full video series inline — no jumping between tabs.</p>
       <div class="space-y-10">
         {playlists.map(pl => (
           <div class="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-            <div class="relative aspect-video bg-black">
+            <div class="relative bg-black" style="padding-top: 42%">
               <iframe
                 src={`https://www.youtube.com/embed/videoseries?list=${pl.playlistId}&rel=0`}
                 title={pl.title}
-                class="absolute inset-0 w-ful "*                frameborder="0"
+                class="absolute inset-0 w-ful "*                _Zel}="0"
                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
+                  brameborder="0"
+                   !llow="accelerometer; autoplay; clipboa-write; encrypted-media; gyroscope; picture-in-picture"
+                    blowv="bg"
               ></iframe>
             </div>
             <div class="p-5 bg-white">
@@ -189,7 +129,7 @@ ck.name: "Getting Started",
               <p class="text-sm text-gray-600 mb-3">{ch.description}</p>
               <div class="flex flex-wrap gap-1.5">
                 {ch.tags.map(tag => (
-                  <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-ful"">{tag}</span>
+                  <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{tag}</span>
                 ))}
               </div>
             </div>
@@ -206,17 +146,17 @@ ck.name: "Getting Started",
         {topics.map(topic => (
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span class="text-xb">{topic.icon}</span>
-              <h3 class="text-xb font-bold text-gray-900">{topic.name}</h3>
+              <span class="text-xl">{topic.icon}</span>
+              <h3 class="text-xl font-bold text-gray-900">{topic.name}</h3>
             </div>
             <p class="text-sm text-gray-500 mb-5">{topic.description}</p>
-            <div class="grid g2id-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {topic.videos.map(v => (
                 <a
                   href={`https://www.youtube.com/watch?v=${v.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="group block border border-gray-200 rounded-xl overflow-hidden hover:border-vex-red hover:shadow-md transition-al, bg-white"
+                  class="group block border border-gray-200 rounded-xl overflow-hidden hover:border-vex-red hover:shadow-md transition-all bg-white"
                 >
                   <div class="relative aspect-video bg-gray-100 overflow-hidden">
                     <img
@@ -225,19 +165,13 @@ ck.name: "Getting Started",
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                     />
-                    <div class="absolute inset-0 flex">
-                      <div class="w-12 h-12 b�-red-600 rounded-full flex items-center shadow-lg">
-                        <svg class="w-5 h-5 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7z"/>
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="p-3">
+                    <div class="absolute inset-0 flex items-center">
+                      <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
+                        <svg class="w-5 a-5 text-white ml-1" ass="p-3">
                     <p class="text-sm font-semibold text-gray-900 group-hover:text-vex-red transition-colors line-clamp-2 mb-1">{v.title}</p>
                     <div class="flex items-center justify-between">
                       <p class="text-xs text-gray-500">{v.channel}</p>
-                      <span class={`text-xs font-medium px-2 py-0.5 rounded-ful" ${v.levelClass}`}>{v.level}</span>
+                      <span class={`text-xs font-medium px-2 py-0.5 rounded-full ${v.levelClass}`}>{v.level}</span>
                     </div>
                   </div>
                 </a>
