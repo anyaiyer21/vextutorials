@@ -3,9 +3,13 @@ interface Props {
   blocksImage?: string;
   blocksAlt?: string;
   blocksVideo?: string; // YouTube video ID
+  start?: number;      // YouTube start time in seconds
 }
 
-const { blocksImage, blocksAlt = 'VEXcode Blocks program', blocksVideo } = Astro.props;
+const { blocksImage, blocksAlt = 'VEXcode Blocks program', blocksVideo, start } = Astro.props;
+const embedSrc = blocksVideo
+  ? (start ? `https://www.youtube.com/embed/${blocksVideo}?start=${start}` : `https://www.youtube.com/embed/${blocksVideo}`)
+  : undefined;
 const hasBlocks = !!(blocksImage || blocksVideo);
 const defaultTab = hasBlocks ? 'blocks' : 'python';
 ---
@@ -32,7 +36,7 @@ const defaultTab = hasBlocks ? 'blocks' : 'python';
       {blocksVideo ? (
         <div class="relative aspect-video">
           <iframe
-            src={`https://www.youtube.com/embed/${blocksVideo}`}
+            src={embedSrc}
             title={blocksAlt}
             class="absolute inset-0 w-full h-full rounded"
             frameborder="0"

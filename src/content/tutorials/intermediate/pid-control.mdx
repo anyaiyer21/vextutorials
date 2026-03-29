@@ -30,10 +30,6 @@ Sensor-based control is the answer. Instead of saying "run for X seconds," you s
 
 If you just stop when you hit the target, you overshoot. If you slow down too early, you waste time. **PID control solves this elegantly.**
 
-> **See it in action:** The video below shows sensor-based accurate turning — exactly the kind of precision PID control enables.
-
-<YoutubeEmbed id="YkUDSFs0m4U" title="Accurate Driving and Turning with the Inertial Sensor" start={334} />
-
 ## What PID Stands For
 
 PID stands for **Proportional, Integral, Derivative**. These are three mathematical terms that together calculate the right motor power at any moment. Each term looks at the *error* — the difference between where you are and where you want to be.
@@ -64,7 +60,7 @@ Do not implement all three terms at once. Start with just proportional control, 
 
 Here is a complete proportional drive example:
 
-<CodeTabs blocksImage="/images/blocks/intermediate/p-drive.png" blocksAlt="Proportional drive control in VEXcode Blocks">
+<CodeTabs blocksVideo="YkUDSFs0m4U" start={334} blocksAlt="Accurate Driving and Turning with the Inertial Sensor">
 ```python
 from vex import *
 
