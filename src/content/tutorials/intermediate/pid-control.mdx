@@ -16,6 +16,7 @@ objectives:
 ---
 
 import CodeTabs from '../../../components/CodeTabs.astro';
+import YoutubeEmbed from '../../../components/YouTubeEmbed.astro';
 
 ## Why Timing Is Not Enough
 
@@ -28,6 +29,10 @@ Timing-based autonomous code fails in competition because it makes one dangerous
 Sensor-based control is the answer. Instead of saying "run for X seconds," you say "run until you have traveled X inches" — and you check an encoder to know when you are there. But that introduces a new problem: *how fast should you move as you approach the target?*
 
 If you just stop when you hit the target, you overshoot. If you slow down too early, you waste time. **PID control solves this elegantly.**
+
+> **See it in action:** The video below shows sensor-based accurate turning — exactly the kind of precision PID control enables.
+
+<YoutubeEmbed id="YkUDSFs0m4U" title="Accurate Driving and Turning with the Inertial Sensor" start={334} />
 
 ## What PID Stands For
 
