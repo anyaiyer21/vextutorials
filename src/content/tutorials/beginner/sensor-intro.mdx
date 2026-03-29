@@ -15,6 +15,7 @@ objectives:
 ---
 
 import CodeTabs from '../../../components/CodeTabs.astro';
+import Callout from '../../../components/Callout.astro';
 
 # Sensor Introduction
 
@@ -199,62 +200,11 @@ inertial = Inertial(Ports.PORT3)
 ```
 </CodeTabs>
 
-### Calibration Is Critical
+<Callout type="note" title="Learn More">
+  For a complete guide to inertial sensor calibration, heading reads, and accurate turns with the VEX IQ 2nd gen Brain, check out the official VEX Knowledge Base:
 
-Here is the one catch: the inertial sensor **must be calibrated** before you use it. During calibration, the robot needs to be completely still.
-
-<CodeTabs blocksImage="/images/blocks/beginner/inertial-calibration.png" blocksAlt="Inertial sensor calibration in VEXcode Blocks">
-```python
-inertial.calibrate()
-wait(2, SECONDS)
-```
-</CodeTabs>
-
-Always include this at the start of your autonomous. The `wait(2, SECONDS)` gives the sensor time to finish calibrating. If you skip this, your readings will be garbage.
-
-**Important:** Do not touch or move the robot during calibration. Even a tiny bump can throw off the readings. In competition, make sure your robot is placed and hands are off before autonomous starts.
-
-### Reading the Heading
-
-<CodeTabs blocksImage="/images/blocks/beginner/inertial-heading.png" blocksAlt="Reading inertial heading in VEXcode Blocks">
-```python
-current_heading = inertial.heading()
-```
-</CodeTabs>
-
-This returns a number from 0 to 359.99, representing the robot's current heading in degrees. Think of it like a compass — 0 is straight ahead (wherever the robot was pointing when you reset it), 90 is to the right, 180 is behind you, and 270 is to the left.
-
-### Why This Changes Everything for Turns
-
-Remember in the last tutorial when we used `drivetrain.turn_for(RIGHT, 90, DEGREES)`? That command uses the motor encoders to estimate the turn. It is decent, but not perfect. Wheel slip, battery level, and surface friction all affect accuracy.
-
-With the inertial sensor, you can measure the **actual** rotation:
-
-<CodeTabs blocksImage="/images/blocks/beginner/inertial-based-turn.png" blocksAlt="Accurate turn using inertial sensor in VEXcode Blocks">
-```python
-inertial = Inertial(Ports.PORT3)
-inertial.calibrate()
-wait(2, SECONDS)
-
-# Reset heading to 0
-inertial.set_heading(0)
-
-# Start turning
-drivetrain.turn(RIGHT)
-
-# Keep turning until we hit 90 degrees
-while inertial.heading() < 90:
-    wait(20, MSEC)
-
-drivetrain.stop()
-```
-</CodeTabs>
-
-This turn will be accurate to within a degree or two, every time, on any surface. That is a huge deal when you are chaining multiple moves together.
-
-### Competition Anecdote
-
-> At our regional tournament, our timing-based turns were off by 10-15 degrees by the end of our autonomous routine. After five moves, the robot was pointing in completely the wrong direction. We switched to the inertial sensor that night in the pit, and the next day we hit our marks every single time. It was like night and day. If you take one thing from this tutorial, let it be this: get an inertial sensor.
+  [Understanding Inertial Sensor Data →](https://kb.vex.com/hc/en-us/articles/4409666542100-Understanding-Inertial-Sensor-Data-from-the-VEX-IQ-2nd-gen-Brain)
+</Callout>
 
 ## Putting It All Together
 
