@@ -84,11 +84,9 @@ const topics = [
               <iframe
                 src={`https://www.youtube.com/embed/videoseries?list=${pl.playlistId}&rel=0`}
                 title={pl.title}
-                class="absolute inset-0 w-ful "*                _Zel}="0"
-                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  brameborder="0"
-                   !llow="accelerometer; autoplay; clipboa-write; encrypted-media; gyroscope; picture-in-picture"
-                    blowv="bg"
+                class="absolute inset-0 w-full h-full"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               ></iframe>
             </div>
             <div class="p-5 bg-white">
@@ -165,9 +163,15 @@ const topics = [
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                     />
-                    <div class="absolute inset-0 flex items-center">
+                    <div class="absolute inset-0 flex items-center justify-center">
                       <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
-                        <svg class="w-5 a-5 text-white ml-1" ass="p-3">
+                        <svg class="w-5 h-5 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-3">
                     <p class="text-sm font-semibold text-gray-900 group-hover:text-vex-red transition-colors line-clamp-2 mb-1">{v.title}</p>
                     <div class="flex items-center justify-between">
                       <p class="text-xs text-gray-500">{v.channel}</p>
