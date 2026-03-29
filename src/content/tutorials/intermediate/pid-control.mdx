@@ -142,7 +142,7 @@ You might notice your robot consistently stopping 0.5 inches short of 24 inches.
 
 The integral term accumulates error over time. Every loop iteration, you add the current error to a running total. If the robot is stuck near the target, error keeps accumulating, and eventually the integral term adds enough extra push to overcome friction.
 
-<CodeTabs blocksImage="/images/blocks/intermediate/pi-drive.png" blocksAlt="PI controller in VEXcode Blocks">
+<CodeTabs>
 ```python
 def pi_drive(target_inches, kp=0.8, ki=0.002):
     """Drive with proportional + integral control."""
@@ -192,7 +192,7 @@ Always cap your integral. A good starting cap is 30-100 depending on your kp and
 
 The derivative term looks at *how fast* the error is changing. If error is shrinking quickly, the robot is approaching fast and needs to brake. The D term applies a counterforce proportional to the rate of change.
 
-<CodeTabs blocksImage="/images/blocks/intermediate/pid-full.png" blocksAlt="Full PID controller in VEXcode Blocks">
+<CodeTabs>
 ```python
 def pid_drive(target_inches, kp=0.8, ki=0.002, kd=0.1):
     """Full PID drive controller."""
