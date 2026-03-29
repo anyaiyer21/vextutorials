@@ -10,7 +10,6 @@ objectives:
   - "Understand basic match strategy"
 ---
 
-import CodeTabs from '../../components/CodeTabs.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 
 ## Welcome to Mix n Match
@@ -211,31 +210,7 @@ In Teamwork matches (if your alliance chooses to run autonomous at the start), m
 
 ### Keep Your Code Organized
 
-Separate your routines into functions:
-
-<CodeTabs blocksImage="/images/blocks/mix-n-match/organized-auto-functions.png" blocksAlt="Organized autonomous functions in VEXcode Blocks">
-```python
-def grab_orange_pin():
-    # Drive to nearest orange pin and pick it up
-    drivetrain.drive_for(FORWARD, 12, INCHES)
-    intake.spin(FORWARD)
-    wait(0.5, SECONDS)
-
-def build_stack():
-    # Combine collected pins into a stack
-    lift.spin_for(FORWARD, 90, DEGREES)
-    wait(0.3, SECONDS)
-
-def score_in_floor_goal():
-    # Navigate to floor goal and place stack
-    drivetrain.turn_for(LEFT, 45, DEGREES)
-    drivetrain.drive_for(FORWARD, 18, INCHES)
-    intake.spin(REVERSE)
-    wait(0.5, SECONDS)
-```
-</CodeTabs>
-
-When your code is organized this way, you can test each piece individually and swap between simple and complex routines at competition.
+Organizing your code into separate functions for each action makes it easy to test each piece individually and swap between simple and complex routines at competition.
 
 ## What's Next
 
