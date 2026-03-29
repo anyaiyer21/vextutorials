@@ -2,15 +2,17 @@
 interface Props {
   blocksImage?: string;
   blocksAlt?: string;
+  blocksVideo?: string; // YouTube video ID
 }
 
-const { blocksImage, blocksAlt = 'VEXcode Blocks program' } = Astro.props;
-const defaultTab = blocksImage ? 'blocks' : 'python';
+const { blocksImage, blocksAlt = 'VEXcode Blocks program', blocksVideo } = Astro.props;
+const hasBlocks = !!(blocksImage || blocksVideo);
+const defaultTab = hasBlocks ? 'blocks' : 'python';
 ---
 
 <div class="code-tabs my-6 border border-gray-200 rounded-lg overflow-hidden" data-active={defaultTab}>
   <div class="flex border-b border-gray-200 bg-gray-50">
-    {blocksImage && (
+    {hasBlocks && (
       <button
         class="tab-btn px-4 py-2 text-sm font-medium transition-colors border-b-2 border-vex-red text-vex-red"
         data-tab="blocks"
@@ -19,18 +21,31 @@ const defaultTab = blocksImage ? 'blocks' : 'python';
       </button>
     )}
     <button
-      class={`tab-btn px-4 py-2 text-sm font-medium transition-colors border-b-2 ${blocksImage ? 'border-transparent text-gray-500 hover:text-gray-700' : 'border-vex-red text-vex-red'}`}
+      class={`tab-btn px-4 py-2 text-sm font-medium transition-colors border-b-2 ${hasBlocks ? 'border-transparent text-gray-500 hover:text-gray-700' : 'border-vex-red text-vex-red'}`}
       data-tab="python"
     >
       Python
     </button>
   </div>
-  {blocksImage && (
+  {hasBlocks && (
     <div class="tab-content p-4" data-content="blocks">
-      <img src={blocksImage} alt={blocksAlt} class="max-w-full rounded" />
+      {blocksVideo ? (
+        <div class="relative aspect-video">
+          <iframe
+            src={`https://www.youtube.com/embed/${blocksVideo}`}
+            title={blocksAlt}
+            class="absolute inset-0 w-full h-full rounded"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      ) : (
+        <img src={blocksImage} alt={blocksAlt} class="max-w-full rounded" />
+      )}
     </div>
   )}
-  <div class={`tab-content${blocksImage ? ' hidden' : ''}`} data-content="python">
+  <div class={`tab-content${hasBlocks ? ' hidden' : ''}`} data-content="python">
     <slot />
   </div>
 </div>
