@@ -56,9 +56,12 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
           <li>Alignment Strategies</li>
         </ul>
       </a>
-      <a href="/tutorials/#advanced" class="group block border-2 border-red-200 rounded-xl p-6 hover:border-red-400 hover:shadow-lg transition-all">
-        <DifficultyBadge level="advanced" size="md" />
-        <h3 class="text-xl font-bold text-gray-900 mt-3 mb-2 group-hover:text-red-700 transition-colors">Advanced</h3>
+      <div class="block border-2 border-gray-200 rounded-xl p-6 opacity-60 cursor-not-allowed">
+        <div class="flex items-center gap-2">
+          <DifficultyBadge level="advanced" size="md" />
+          <span class="text-xs font-semibold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Coming Soon</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mt-3 mb-2">Advanced</h3>
         <p class="text-sm text-gray-500">Full odometry, pure pursuit, motion profiling, and competition-winning code architecture.</p>
         <ul class="mt-4 text-sm text-gray-600 space-y-1">
           <li>Full Odometry</li>
@@ -66,7 +69,7 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
           <li>Motion Profiling</li>
           <li>Sensor Fusion</li>
         </ul>
-      </a>
+      </div>
     </div>
   </section>
 
