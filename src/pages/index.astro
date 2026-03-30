@@ -6,22 +6,23 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
 
 <BaseLayout title="Home" description="Learn VEX IQ autonomous programming from basics to advanced. Tutorials, strategies, and code for competition robotics.">
   <!-- Hero -->
-  <section class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-      <div class="max-w-3xl">
-        <p class="text-vex-red font-semibold mb-3 text-sm uppercase tracking-wider">VEX IQ Autonomous Programming</p>
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+  <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white">
+    <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px); background-size: 40px 40px;"></div>
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="max-w-2xl">
+        <p class="text-red-400 font-semibold mb-2 text-sm uppercase tracking-wider">VEX IQ Autonomous Programming</p>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
           Master autonomous coding for VEX IQ competitions
         </h1>
-        <p class="text-lg sm:text-xl text-gray-300 mb-8 leading-relaxed">
-          Step-by-step tutorials from your first program to advanced PID control and odometry. Written by a competition family with 3 years of experience.
+        <p class="text-base sm:text-lg text-slate-300 mb-6 leading-relaxed">
+          From zero to competition-ready. Tutorials built by a VEX IQ team who's been there.
         </p>
         <div class="flex flex-wrap gap-3">
-          <a href="/getting-started/what-is-autonomous/" class="inline-flex items-center px-6 py-3 bg-vex-red hover:bg-vex-red-dark text-white font-semibold rounded-lg transition-colors">
+          <a href="/getting-started/what-is-autonomous/" class="inline-flex items-center px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-red-900/40">
             Start Learning
             <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </a>
-          <a href="/tutorials/" class="inline-flex items-center px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg transition-colors">
+          <a href="/tutorials/" class="inline-flex items-center px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg transition-colors">
             Browse Tutorials
           </a>
         </div>
