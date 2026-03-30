@@ -1,8 +1,15 @@
 ---
+// Vercel Web Analytics
+import VercelAnalytics from '@vercel/analytics/astro';
+
 // GA4 analytics — only loads when GA_ID environment variable is set
 const gaId = import.meta.env.PUBLIC_GA_ID;
 ---
 
+<!-- Vercel Web Analytics -->
+<VercelAnalytics />
+
+<!-- Google Analytics (GA4) - optional, only loads if PUBLIC_GA_ID is set -->
 {gaId && (
   <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
   <script define:vars={{ gaId }}>
