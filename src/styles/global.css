@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -24,9 +25,72 @@ html {
 }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Source Sans 3", sans-serif;
   color: var(--color-gray-900);
   line-height: 1.7;
+}
+
+h1, h2, h3, header a, .season-ticket {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+:focus-visible {
+  outline: 2px solid #16856d;
+  outline-offset: 4px;
+}
+
+.season-hero {
+  --mint: #c3f66d;
+  color: #fff;
+  background-color: #111f1d;
+  background-image: linear-gradient(#ffffff0a 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px),
+    radial-gradient(ellipse at top right, #274c3d, transparent 70%);
+  background-size: 32px 32px, 32px 32px, auto;
+}
+
+.eyebrow {
+  font: 600 0.75rem/1.4 monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.season-hero .eyebrow { color: var(--mint); }
+
+.season-ticket {
+  display: block;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: 1.25rem;
+  background: var(--mint);
+  color: #111f1d;
+  transition: background-color 180ms ease;
+}
+
+.season-ticket:hover { background: #d6ff94; }
+.season-ticket .eyebrow { color: #294329; }
+
+.score-bars {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+  height: 8rem;
+}
+
+.score-bars > span {
+  flex: 1;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: calc(1.65rem + var(--points) * 0.39rem);
+  border-radius: 0.45rem 0.45rem 0.1rem 0.1rem;
+  background: #203b30;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .season-ticket { transition: none; }
 }
 
 /* Prose styles for MDX content */

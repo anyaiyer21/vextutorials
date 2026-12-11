@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const scoring = [
+  { goal: 'Floor', points: 1 },
+  { goal: 'L1', points: 3 },
+  { goal: 'L2', points: 6 },
+  { goal: 'L3', points: 12 },
+  { goal: 'L4', points: 16 },
+];
+---
+
+<BaseLayout title="Level Up" description="Scoring and autonomous route planning for the 2026–27 VEX IQ Level Up game.">
+  <section class="season-hero">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+      <p class="eyebrow mb-4">2026–27 VEX IQ Robotics Competition</p>
+      <h1 class="text-6xl sm:text-8xl font-bold leading-none mb-5">Level Up</h1>
+      <p class="max-w-2xl text-lg text-slate-200">Carry one bean bag at a time and score it in a goal. Higher goals are worth more, but your route and scoring mechanism determine how many trips you can finish.</p>
+      <nav aria-label="On this page" class="flex flex-wrap gap-x-6 gap-y-2 mt-6 text-sm font-semibold text-lime-200">
+        <a class="hover:underline" href="#choose-a-goal">Choose a goal</a>
+        <a class="hover:underline" href="#compare-routes">Compare routes</a>
+        <a class="hover:underline" href="#practice-plan">Practice plan</a>
+      </nav>
+    </div>
+  </section>
+  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-12">
+    <h2 class="text-3xl font-bold mb-4">Points per bean bag</h2>
+    <dl class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-12">
+      {scoring.map(({ goal, points }) => (
+        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <dt class="text-sm font-semibold text-gray-600">{goal} goal</dt>
+          <dd class="text-3xl font-bold tabular-nums">{points}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] items-start">
+      <article class="prose max-w-none [&_h2]:scroll-mt-24 [&_h2:first-child]:mt-0">
+        <h2 id="choose-a-goal">Choose a goal your robot can score repeatedly</h2>
+        <p>Start with the lowest goal your mechanism can score cleanly. Once pickup, alignment, and release are consistent, try a higher goal. Count the time it takes to get ready for the next pickup, too: a slow lift or awkward exit can cost an entire trip.</p>
+
+        <figure class="rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-6 my-6">
+          <figcaption class="font-bold">Example: L2 versus L3 over five full practice runs</figcaption>
+          <p class="text-sm text-gray-600 mt-1">Illustrative totals from scored bags only.</p>
+          <dl class="grid gap-3 sm:grid-cols-2">
+            <div class="rounded-lg bg-white p-3">
+              <dt class="font-semibold">L2 route</dt>
+              <dd class="tabular-nums">18, 18, 18, 12, 18 points</dd>
+            </div>
+            <div class="rounded-lg bg-white p-3">
+              <dt class="font-semibold">L3 route</dt>
+              <dd class="tabular-nums">24, 12, 24, 0, 12 points</dd>
+            </div>
+          </dl>
+        </figure>
+        <p>The L2 route averages 16.8 points and scores at least 12 in this sample. The L3 route can reach 24 but averages 14.4. If the team wants a dependable event routine, L2 is the better choice here. Keep testing L3 if you can identify and fix what caused the zero.</p>
+
+        <h2 id="compare-routes">Time the whole trip</h2>
+        <p>Use the wide route as a baseline. Compare it with a shortcut from the same pickup to the same goal. Start the timer when the robot begins its pickup approach and stop it when the robot is lined up to begin its next pickup.</p>
+        <ul>
+          <li><strong>Wide route:</strong> Mark where the robot begins its final approach. Check how much heading error builds up before that point.</li>
+          <li><strong>Shortcut:</strong> Test with the mechanism in its travel position and a bag loaded. Check whether small starting offsets turn into clips or jams at the entrance.</li>
+          <li><strong>Make the call:</strong> Record both times and failed attempts. Keep the shortcut if the time saved translates to more points in full runs, including runs where the approach is slightly off.</li>
+        </ul>
+
+        <h2 id="practice-plan">Build a full Autonomous Coding Skills run</h2>
+        <ol>
+          <li><strong>Set the field for Skills.</strong> Use the manual to check the legal start, bag setup, and permitted human interaction before you program the route.</li>
+          <li><strong>Get the first bag on the board.</strong> Test the pickup, drive, and release individually. Then run them together from the legal start until the first score is repeatable.</li>
+          <li><strong>Add one cycle at a time.</strong> After scoring, bring the robot to a consistent heading before the next pickup. Track which step fails first when multiple cycles are chained together.</li>
+          <li><strong>Give each action a time limit.</strong> If a sensor reading never arrives, stop that action. Use a fallback only if you have tested it from the position where the robot actually gets stuck.</li>
+          <li><strong>Run five full attempts.</strong> Reset the field each time. Record the score, the time of the first score, and the first failure. Change one thing and repeat before replacing your competition routine.</li>
+        </ol>
+      </article>
+      <aside class="rounded-xl border border-gray-200 bg-gray-50 p-5" aria-labelledby="at-the-field">
+        <h2 id="at-the-field" class="text-xl font-bold mb-3">At the practice field</h2>
+        <p class="text-sm text-gray-600 mb-4">Log the route, target goal, points, cycle time, and first failure for each run.</p>
+        <ul class="space-y-3 text-sm font-semibold">
+          <li><a class="text-vex-red underline underline-offset-2" href="https://www.vexrobotics.com/iq/competition/viqc-current-game">Official game page and manual</a></li>
+          <li><a class="text-vex-red underline underline-offset-2" href="/tutorials/intermediate/alignment-strategies/">Alignment strategies</a></li>
+          <li><a class="text-vex-red underline underline-offset-2" href="/tutorials/intermediate/gyro-turns/">Gyro turns</a></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

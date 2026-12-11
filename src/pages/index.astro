@@ -6,16 +6,15 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
 
 <BaseLayout title="Home" description="Learn VEX IQ autonomous programming from basics to advanced. Tutorials, strategies, and code for competition robotics.">
   <!-- Hero -->
-  <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white">
-    <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px); background-size: 40px 40px;"></div>
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+  <section class="season-hero">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-24 grid lg:grid-cols-[1.3fr_1fr] items-center gap-10">
       <div class="max-w-2xl">
-        <p class="text-red-400 font-semibold mb-2 text-sm uppercase tracking-wider">VEX IQ Autonomous Programming</p>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
-          Master autonomous coding for VEX IQ competitions
+        <p class="eyebrow mb-4">VEX IQ / Autonomous programming</p>
+        <h1 class="text-5xl sm:text-7xl font-extrabold leading-[0.98] mb-6">
+          Code your robot.<br />Own your run.
         </h1>
         <p class="text-base sm:text-lg text-slate-300 mb-6 leading-relaxed">
-          From zero to competition-ready. Tutorials built by a VEX IQ team who's been there.
+          Build reliable VEX IQ autonomous routines, from your first turn to competition day.
         </p>
         <div class="flex flex-wrap gap-3">
           <a href="/getting-started/what-is-autonomous/" class="inline-flex items-center px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-red-900/40">
@@ -27,13 +26,21 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
           </a>
         </div>
       </div>
+      <a href="/level-up/" class="season-ticket">
+        <span class="eyebrow">2026–27 competition season</span>
+        <span class="block text-5xl sm:text-6xl font-extrabold leading-none mt-3 mb-6">Level Up</span>
+        <span class="score-bars" aria-hidden="true">
+          {[1, 3, 6, 12, 16].map(points => <span style={`--points: ${points}`}>{points}</span>)}
+        </span>
+        <span class="flex justify-between mt-5 font-bold">Explore the game <span aria-hidden="true">↗</span></span>
+      </a>
     </div>
   </section>
 
   <!-- Difficulty paths -->
   <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-    <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">Choose your level</h2>
-    <p class="text-gray-500 text-center mb-10">Whether you're just starting or pushing for excellence, we have tutorials for you.</p>
+    <h2 class="text-4xl font-bold text-gray-900 mb-2">Choose your level</h2>
+    <p class="text-gray-600 mb-8">Start with the fundamentals or work on making your runs more consistent.</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <a href="/tutorials/#beginner" class="group block border-2 border-green-200 rounded-xl p-6 hover:border-green-400 hover:shadow-lg transition-all">
         <DifficultyBadge level="beginner" size="md" />
@@ -74,30 +81,8 @@ import DifficultyBadge from '../components/DifficultyBadge.astro';
     </div>
   </section>
 
-  <!-- Season spotlight -->
-  <section class="bg-gray-50 border-y border-gray-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-      <div class="flex flex-col md:flex-row items-center gap-8">
-        <div class="flex-1">
-          <p class="text-vex-red font-semibold text-sm uppercase tracking-wider mb-2">2025-2026 Season</p>
-          <h2 class="text-3xl font-bold text-gray-900 mb-4">Mix n Match</h2>
-          <p class="text-gray-600 mb-6">
-            Get the breakdown on this season's game — scoring analysis, strategy guides, and example autonomous routines that actually work in competition.
-          </p>
-          <a href="/mix-n-match/game-breakdown/" class="inline-flex items-center px-5 py-2.5 bg-vex-red hover:bg-vex-red-dark text-white font-semibold rounded-lg transition-colors text-sm">
-            View Game Analysis
-            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-        <div class="w-full md:w-80 flex-shrink-0">
-          <img src="/images/mix-n-match-game.jpg" alt="Mix n Match 2025-2026 game field" class="w-full rounded-xl object-cover shadow-md" />
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Getting started CTA -->
-  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 border-t border-gray-200">
     <h2 class="text-2xl font-bold text-gray-900 mb-8">Getting Started</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <TutorialCard
